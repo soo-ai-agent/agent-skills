@@ -5,19 +5,18 @@ paths:
 name: principle-data-flow
 description: >-
   제 4원칙(데이터 흐름) 본문. 값이 경계를 지나도 이름과 형태가 변하지 않게 한다 - 자료형 일치, 명확한 자료형과
-  필요한 변환, 단일 원본과 파생값. TypeScript 코드나 규칙 문서를 쓰거나 고치거나 리뷰할 때 사용한다.
-  "정합성", "단일 원본", "파생값", "형변환", "any", "방어 분기", "undefined" 요청에도 사용한다.
+  필요한 변환, 단일 원본과 파생값. TypeScript/React Native 코드나 규칙 문서를 쓰거나 고치거나 리뷰할 때
+  사용한다. "정합성", "단일 원본", "파생값", "형변환", "any", "방어 분기", "undefined" 요청에도 사용한다.
 ---
 
 # 제 4원칙: 데이터 흐름
 
-> 출처: 저장소 주인의 Kotlin 원칙 스킬 `kotlin-principle-data-flow` 를 TypeScript 에 맞게 옮겼다.
+> 출처: Kotlin 원칙 스킬 `kotlin-principle-data-flow` 을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ts-api** - 요청/응답 타입과 API 경계, **ts-types** - 타입 선언,
 > **ts-react** - 상태를 어디에 둘지
 >
-> **프로젝트의 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(`README.md`, `CLAUDE.md` 등)가 어긋나면 규칙
-> 문서를 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 하나의 값은 경계를 지나도 그 이름과 형태가 변하지 않는다.
 
@@ -26,8 +25,8 @@ description: >-
 
 그 방어 코드는 안전장치가 아니라, 양쪽 선언이 어긋났다는 증거다.
 
-여기서 경계는 값이 한 코드에서 다른 코드로 넘어가는 자리다: 서버 요청/응답, DTO 변환, 계층 사이의 함수 호출,
-props, 화면 이동 파라미터, 기기 저장소 읽기/쓰기, WebView 메시지.
+여기서 경계는 값이 한 코드에서 다른 코드로 넘어가는 자리다: 서버 요청/응답, DTO 변환, 계층 사이의 함수 호출
+(`api` -> `services` -> `hooks` -> `screens`), props, 화면 이동 파라미터, 기기 저장소 읽기/쓰기, WebView 메시지.
 
 ## 한눈에
 
@@ -53,17 +52,17 @@ props, 화면 이동 파라미터, 기기 저장소 읽기/쓰기, WebView 메�
 
 ```ts
 // 피할 형태 - 보내는 쪽은 name 을 항상 채우는데 받는 타입이 name?: string 이라 호출부마다 "없으면?" 을 덧붙인다
-const userName: string = user.name ?? "";
+const guardianName: string = guardian.name ?? "";
 
 // 이렇게 쓴다 - 받는 타입을 name: string 으로 맞추면 그대로 쓴다
-const userName: string = user.name;
+const guardianName: string = guardian.name;
 ```
 
 선택 필드(`?`)는 "정말 없을 수 있는 값"에만 쓴다. 보내는 쪽 선언(백엔드 응답 DTO, 저장하는 코드)을 열어 확인하고
 정한다.
 
-서버가 정말 빠뜨릴 수 있는 필드는 응답 DTO 에만 `?` 로 적고, API 경계에서 **한 번** 빈 문자열, 빈 배열, `0` 으로
-바꾼다. 그 안쪽의 타입은 필수 필드다.
+서버가 정말 빠뜨릴 수 있는 필드는 응답 DTO 에만 `?` 로 적고, `api`/`services` 경계에서 **한 번** 빈 문자열, 빈 배열,
+`0` 으로 바꾼다. 그 안쪽의 타입은 필수 필드다. (**code-conventions** 규칙)
 
 판단 기준: 보정 코드를 지웠을 때 깨지는 것이 실제 데이터인가, 어긋난 타입 선언인가. 선언이면 선언을 맞춘다.
 
@@ -82,18 +81,18 @@ const userName: string = user.name;
 
   입력 파싱/프로토콜 표현 때문에 변환이 필요하면 경계에서 한 번만 한다.
 
-- 경계에서 같은 값의 이름을 바꾸지 않는다. 서버가 snake_case 로 주는 필드를 앱 이름으로 옮기는 일은 DTO 변환 한
-  곳에서만 한다.
+- 경계에서 같은 값의 이름을 바꾸지 않는다. 서버가 snake_case 로 주는 필드를 앱 이름으로 옮기는 일은 `api` 의 DTO
+  변환 한 곳에서만 한다.
 
 ```ts
 // 피할 형태 - 무엇이 들어오는지 몰라 전부 받는다
-function parseDurationMinutes(value: any): number {}
+function parseEtaMinutes(value: any): number {}
 
 // 이렇게 쓴다 - 실제로 들어오는 것은 문자열 하나다
-function parseDurationMinutes(time: string, fallbackMinutes: number): number {}
+function parseEtaMinutes(time: string, fallbackMinutes: number): number {}
 
 // 피할 형태 - 이미 string 인 값에 String() 을 덧씌운다
-const label: string = String(product.name);
+const label: string = String(place.name);
 
 // 필요한 변환 - 입력 칸의 값은 늘 글자로 들어오므로 경계에서 한 번 숫자로 바꾼다
 const minutes: number = Number(inputText);
@@ -109,14 +108,14 @@ const minutes: number = Number(inputText);
 복사본이 생기는 순간 두 값이 어긋나고, 그걸 맞추려는 동기화 코드(`useEffect` 로 상태를 따라 맞추기)가 따라붙는다.
 
 ```tsx
-// 피할 형태 - 합계를 상태로 들고, 주문 항목이 바뀔 때마다 useEffect 로 맞춘다
-const [totalPrice, setTotalPrice] = useState<number>(0);
+// 피할 형태 - 남은 거리를 상태로 들고, 위치가 바뀔 때마다 useEffect 로 맞춘다
+const [remainingMeters, setRemainingMeters] = useState<number>(0);
 useEffect(() => {
-  setTotalPrice(sumPrices(orderItems));
-}, [orderItems]);
+  setRemainingMeters(pathLengthMeters(displayPath));
+}, [displayPath]);
 
-// 이렇게 쓴다 - 합계는 주문 항목에서 계산한다
-const totalPrice: number = sumPrices(orderItems);
+// 이렇게 쓴다 - 남은 거리는 경로에서 계산한다
+const remainingMeters: number = pathLengthMeters(displayPath);
 ```
 
 - props 나 다른 상태에서 나오는 값은 `useState` 로 복사하지 않는다.

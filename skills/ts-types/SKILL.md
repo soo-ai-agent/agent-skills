@@ -16,8 +16,7 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **프로젝트 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(README, CLAUDE.md 등)가 어긋나면 규칙 문서를
-> 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 ## 한눈에 보기
 
@@ -41,10 +40,10 @@ description: >-
 
 ```ts
 try {
-  await saveOrder(order);
+  await saveGuardian(guardian);
 } catch (error: unknown) {
-  if (error instanceof OrderRejectedError) {
-    showMessage(error.message);
+  if (error instanceof ApiError) {
+    notify.info(error.message);
   }
 }
 ```
@@ -66,18 +65,18 @@ try {
 
 ## enum
 
-- 상태, 종류, 구분 코드처럼 허용 값이 정해진 집합은 enum 으로 선언한다.
+- 상태, 종류, 구분 코드처럼 허용 값이 정해진 집합은 enum 으로 선언한다. (**code-conventions** 규칙)
 - 멤버는 `UPPER_SNAKE_CASE` 로 쓰고, 값은 문자열로 명시한다. 숫자 enum 은 범위 밖 숫자도 대입되므로 쓰지
   않는다.
 - 비교와 대입은 문자열이 아니라 enum 멤버로 한다.
-- `const enum` 은 쓰지 않는다. Babel 처럼 파일 단위로 변환하는 도구는 다른 파일의 `const enum` 값을 넣어 줄 수
-  없다.
+- `const enum` 은 쓰지 않는다. Babel(Expo)이 파일 단위로 변환하기 때문에 다른 파일의 `const enum` 값을 넣어 줄
+  수 없다.
 
 ```ts
-export enum OrderStatus {
-  PENDING = "PENDING",
-  PAID = "PAID",
-  CANCELLED = "CANCELLED",
+export enum GpsRegion {
+  CHECKING = "CHECKING",
+  KOREA = "KOREA",
+  ABROAD = "ABROAD",
 }
 ```
 
@@ -91,7 +90,7 @@ export enum OrderStatus {
 | `null`      | 값이 없음을 일부러 표시했다 | 외부 API 가 그렇게 줄 때만                 |
 
 - `null` 과 `undefined` 를 같은 뜻으로 섞어 쓰지 않는다. 선택 필드는 API 경계에서 빈 문자열, 빈 배열, 0 으로
-  정규화한다.
+  정규화한다. (**code-conventions** 규칙)
 - "아직 모름"은 `null` 대신 상태 enum(`CHECKING` 등)으로 나타낸다.
 
 ## 배열과 튜플
@@ -111,10 +110,9 @@ type LatLngPair = [lat: number, lng: number];
 - 일부 키만 있을 수 있으면 `Partial<Record<키, T>>` 로 적어 "없을 수 있음"을 타입에 드러낸다.
 
 ```ts
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  [OrderStatus.PENDING]: "결제 대기",
-  [OrderStatus.PAID]: "결제 완료",
-  [OrderStatus.CANCELLED]: "취소",
+const MARKER_COLORS: Record<MapMarkerType, string> = {
+  [MapMarkerType.ORIGIN]: colors.primary,
+  [MapMarkerType.DESTINATION]: colors.amber,
 };
 ```
 
@@ -130,14 +128,15 @@ type ColorName = keyof typeof colors;
 
 ## 자료형 선언은 필수다
 
-- 변수, 상수, 구조 분해, 함수의 매개변수와 반환 타입을 모두 적는다. 추론에 맡기지 않는다. (`eslint` 의
-  `typedef`/`explicit-function-return-type` 이 검사한다)
+- 변수, 상수, 구조 분해, 함수의 매개변수와 반환 타입을 모두 적는다. 추론에 맡기지 않는다. (**code-conventions** 규칙,
+  `eslint` 의 `typedef`/`explicit-function-return-type` 이 검사한다)
 - 리터럴 타입이 아니라 일반 타입을 적는다(`3000` 이 아니라 `number`). enum 멤버는 그 enum 타입을 적는다.
-- 예외는 두 가지다: `StyleSheet.create` 로 만드는 `styles`, 그리고 콜백의 매개변수(`items.map((item) => ...)`).
+- 예외는 두 가지다: `StyleSheet.create` 로 만드는 `*.styles.ts` 의 `styles`, 그리고 콜백의 매개변수
+  (`items.map((item) => ...)`).
 
 ```ts
-const REQUEST_TIMEOUT_MS: number = 3_000;
-const isReady: boolean = isUserLoaded && isCartLoaded;
-const { id, items }: Order = order;
-const [products, setProducts] = useState<Product[]>([]);
+const SPLASH_MINIMUM_MS: number = 3_000;
+const isReady: boolean = isAppInfoLoaded && isUpdateCleared;
+const { steps, path }: RouteOption = routeOption;
+const [places, setPlaces] = useState<SavedPlace[]>([]);
 ```

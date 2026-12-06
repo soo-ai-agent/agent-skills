@@ -15,8 +15,7 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **프로젝트 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(README, CLAUDE.md 등)가 어긋나면 규칙 문서를
-> 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 ## 한눈에 보기
 
@@ -44,7 +43,7 @@ description: >-
 
 ```ts
 function describe(error: unknown): string {
-  if (error instanceof HttpError) {
+  if (error instanceof ApiError) {
     return `서버 오류 (${error.status})`;
   }
   if (typeof error === "string") {
@@ -76,13 +75,13 @@ function isLatLng(value: unknown): value is LatLng {
   타입으로 허용된다.
 
 ```ts
-export type UserResult =
-  | { status: UserStatus.SUCCESS; name: string; email: string }
-  | { status: UserStatus.LOADING }
-  | { status: UserStatus.FAILED };
+export type AppInfoResult =
+  | { status: AppInfoStatus.SUCCESS; serverVersion: string; ipCountryCode: string }
+  | { status: AppInfoStatus.LOADING }
+  | { status: AppInfoStatus.FAILED };
 
-if (user.status === UserStatus.SUCCESS) {
-  user.email;
+if (appInfo.status === AppInfoStatus.SUCCESS) {
+  appInfo.ipCountryCode;
 }
 ```
 
@@ -94,14 +93,14 @@ if (user.status === UserStatus.SUCCESS) {
   난다.
 
 ```ts
-function messageOf(status: OrderStatus): string {
-  switch (status) {
-    case OrderStatus.PENDING:
-      return "결제를 기다리고 있어요";
-    case OrderStatus.PAID:
-      return "결제가 끝났어요";
+function messageOf(state: StartupState): string {
+  switch (state) {
+    case StartupState.CONNECTING_SERVER:
+      return "서버에 연결하고 있어요";
+    case StartupState.CHECKING_LOCATION:
+      return "현재 위치를 확인하고 있어요";
     default: {
-      const unhandled: never = status;
+      const unhandled: never = state;
       return unhandled;
     }
   }

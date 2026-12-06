@@ -5,20 +5,19 @@ paths:
 name: principle-change-points
 description: >-
   제 3원칙(변경 지점 통제) 본문. 나중에 고칠 곳을 한 곳으로 모으고 컴파일러가 짚게 한다 - 미리 개발(과설계)과
-  구조 최적화의 구분, 타입 명시, enum 분기의 빠짐 검사, 도메인 이름. TypeScript 코드나 규칙 문서를 쓰거나
-  고치거나 리뷰할 때 사용한다. "유지보수성", "요구가 바뀌면", "고칠 곳", "확장", "빠진 분기", "switch" 요청에도
-  사용한다.
+  구조 최적화의 구분, 타입 명시, enum 분기의 빠짐 검사, 도메인 이름. TypeScript/React Native 코드나 규칙
+  문서를 쓰거나 고치거나 리뷰할 때 사용한다. "유지보수성", "요구가 바뀌면", "고칠 곳", "확장", "빠진 분기",
+  "switch" 요청에도 사용한다.
 ---
 
 # 제 3원칙: 변경 지점 통제
 
-> 출처: 저장소 주인의 Kotlin 원칙 스킬 `kotlin-principle-change-points` 를 TypeScript 에 맞게 옮겼다.
+> 출처: Kotlin 원칙 스킬 `kotlin-principle-change-points` 을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ts-narrowing** - `never` 검사와 판별 유니온, **ts-types** - enum 과 `Record`,
 > **frontend-fundamentals** - 응집도와 결합도, **ponytail** - 과설계 막기
 >
-> **프로젝트의 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(`README.md`, `CLAUDE.md` 등)가 어긋나면 규칙
-> 문서를 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 요구는 반드시 바뀐다. 필드가 늘고, 이름이 바뀌고, 새 종류가 생긴다.
 
@@ -49,12 +48,12 @@ description: >-
 
 지금 필요한 것만 만들되, 그것을 **올바른 자리에** 놓는 것이다. 만드는 양은 그대로 두고 놓는 자리를 바꾸는 일이다.
 
-| 구조 최적화 - 이 원칙                         | 미리 개발 - 오버엔지니어링                            |
-|-----------------------------------------------|-------------------------------------------------------|
-| 지금 쓰는 판단을 그 도메인의 순수 함수에 둔다 | 구현이 하나뿐인데 `interface` 와 팩토리를 미리 만든다 |
-| 지금 있는 값의 타입을 정확히 적는다           | 지금 안 쓰는 필드/props/옵션을 "나중을 위해" 넣는다   |
-| 지금 있는 분기를 빠짐 검사로 잠근다           | 아직 없는 종류를 위해 플러그인/전략 구조를 짠다       |
-| 지금 쓰는 것에 도메인 이름을 붙인다           | 쓰이지 않는 Context/훅/설정을 미리 열어 둔다          |
+| 구조 최적화 - 이 원칙                           | 미리 개발 - 오버엔지니어링                            |
+|-------------------------------------------------|-------------------------------------------------------|
+| 지금 쓰는 판단을 그 도메인의 `services` 에 둔다 | 구현이 하나뿐인데 `interface` 와 팩토리를 미리 만든다 |
+| 지금 있는 값의 타입을 정확히 적는다             | 지금 안 쓰는 필드/props/옵션을 "나중을 위해" 넣는다   |
+| 지금 있는 분기를 빠짐 검사로 잠근다             | 아직 없는 종류를 위해 플러그인/전략 구조를 짠다       |
+| 지금 쓰는 것에 도메인 이름을 붙인다             | 쓰이지 않는 Context/훅/설정을 미리 열어 둔다          |
 
 **판단 기준은 현재 요구사항이나 확인된 결함을 해결하는 데 필요한가다.** 필요한 입력 검증/상태 보호/회귀 테스트는
 코드가 늘어도 과설계가 아니다. 아직 쓰이지 않는 확장 지점을 미리 만드는 것은 피한다.
@@ -67,23 +66,23 @@ description: >-
 ## 고칠 지점을 하나로 모은다
 
 같은 판단/계산이 두 곳 이상에 복사되면, 요구가 바뀔 때 한쪽만 고쳐져 결과가 갈라진다. 판단은 그 데이터를 다루는
-도메인의 순수 함수 한 곳에 두고, 쓰는 쪽은 묻기만 한다.
+도메인의 순수 함수(`services`/`lib`) 한 곳에 두고, 화면과 훅은 묻기만 한다.
 
 빠뜨린 한 곳을 나중에 찾는 비용이, 처음에 제자리에 두는 비용보다 늘 크다.
 
 ```ts
-// 피할 형태 - "재고가 0 이면 품절" 판단이 목록 화면과 상세 화면에 복사되어 있다
-if (product.stock === 0) {
-  showSoldOutBadge(product);
+// 피할 형태 - "주소가 비어 있으면 미등록" 판단이 저장소 코드와 화면에 복사되어 있다
+if (savedPlace.place.address !== "") {
+  showOnHome(savedPlace);
 }
 
 // 이렇게 쓴다 - 판단은 한 곳에 두고, 쓰는 쪽은 묻기만 한다
-export function isSoldOut(product: Product): boolean {
-  return product.stock === 0;
+export function isRegistered(savedPlace: SavedPlace): boolean {
+  return savedPlace.place.address !== "";
 }
 
-if (isSoldOut(product)) {
-  showSoldOutBadge(product);
+if (isRegistered(savedPlace)) {
+  showOnHome(savedPlace);
 }
 ```
 
@@ -99,10 +98,10 @@ if (isSoldOut(product)) {
 
 ```ts
 // 피할 형태 - 필드 이름이 바뀌어도 컴파일러가 아무것도 알려 주지 않는다
-function saveUser(payload: Record<string, unknown>): Promise<void> {}
+function saveGuardian(payload: Record<string, unknown>): Promise<void> {}
 
 // 이렇게 쓴다 - name 필드가 바뀌면 쓰는 곳이 모두 컴파일 오류로 드러난다
-function saveUser(user: User): Promise<void> {}
+function saveGuardian(guardian: Guardian): Promise<void> {}
 ```
 
 판단 기준: 필드 하나의 이름을 바꿨을 때 고칠 곳을 컴파일러가 모두 알려 주는가.
@@ -117,18 +116,19 @@ enum 이나 판별 유니온에 새 값이 생겼을 때 빠뜨린 분기가 컴
 `default` 나 기본값으로 조용히 넘기거나 `===` 를 나열하면 새 종류가 늘 때마다 버그가 숨는다.
 
 ```ts
-// 피할 형태 - OrderStatus 에 새 값이 생기면 조용히 false 가 된다
-function isFinished(status: OrderStatus): boolean {
-  return status === OrderStatus.DELIVERED || status === OrderStatus.CANCELLED;
+// 피할 형태 - StartupState 에 새 값이 생기면 조용히 false 가 된다
+function isBlocked(state: StartupState): boolean {
+  return state === StartupState.ABROAD || state === StartupState.UPDATE_REQUIRED;
 }
 
 // 이렇게 쓴다 - 새 값이 생기면 이 표에서 컴파일이 멈춘다
-const IS_FINISHED: Record<OrderStatus, boolean> = {
-  [OrderStatus.PENDING]: false,
-  [OrderStatus.PAID]: false,
-  [OrderStatus.SHIPPED]: false,
-  [OrderStatus.DELIVERED]: true,
-  [OrderStatus.CANCELLED]: true,
+const IS_BLOCKED: Record<StartupState, boolean> = {
+  [StartupState.CONNECTING_SERVER]: false,
+  [StartupState.CHECKING_LOCATION]: false,
+  [StartupState.PASSED]: false,
+  [StartupState.SERVER_UNREACHABLE]: false,
+  [StartupState.ABROAD]: true,
+  [StartupState.UPDATE_REQUIRED]: true,
 };
 ```
 
@@ -141,17 +141,17 @@ const IS_FINISHED: Record<OrderStatus, boolean> = {
 단 **실제로 두 곳 이상에서 반복될 때만** 옮긴다 - 한 곳뿐인데 미리 나누는 것은 제 1원칙 위반이다.
 
 ```ts
-// 피할 형태 - 같은 종류별 분기가 결제 수단 아이콘과 결제 수단 이름 두 곳에서 반복된다
-if (method === PaymentMethod.CARD) {
-  label = "카드";
-} else if (method === PaymentMethod.BANK_TRANSFER) {
-  label = "계좌 이체";
+// 피할 형태 - 같은 종류별 분기가 마커 색과 마커 이름 두 곳에서 반복된다
+if (type === MapMarkerType.CCTV) {
+  label = "CCTV";
+} else if (type === MapMarkerType.BELL) {
+  label = "비상벨";
 }
 
 // 이렇게 쓴다 - 분기를 표 하나로 모은다. 새 종류를 더하면 컴파일러가 이 표를 짚는다
-const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  [PaymentMethod.CARD]: "카드",
-  [PaymentMethod.BANK_TRANSFER]: "계좌 이체",
+const MARKER_LABELS: Record<MapMarkerType, string> = {
+  [MapMarkerType.CCTV]: "CCTV",
+  [MapMarkerType.BELL]: "비상벨",
 };
 ```
 
@@ -162,16 +162,16 @@ const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 
 ## 이름이 도메인을 닮게 한다
 
-"쿠폰 만료 규칙을 바꿔 달라"는 요청을 받았을 때 어느 파일을 열지 바로 알 수 있어야 한다.
+"위치 공유 만료 규칙을 바꿔 달라"는 요청을 받았을 때 어느 파일을 열지 바로 알 수 있어야 한다.
 
 도메인에 없는 이름(`XxxManager`, `XxxHelper`, `utils`)에 판단이 들어가면, 고칠 곳을 찾는 일이 코드 전체 읽기가 된다.
 
 ```text
-피할 형태: utils/helpers.ts 의 check()
-이렇게 쓴다: coupon/couponExpiry.ts 의 isCouponExpired()
+피할 형태: src/common/utils/helpers.ts 의 check()
+이렇게 쓴다: src/share/services/shareExpiry.ts 의 isShareExpired()
 ```
 
-판단 기준: 요구 문장의 명사(쿠폰, 주문, 상품, 회원)로 파일을 찾을 수 있는가.
+판단 기준: 요구 문장의 명사(공유, 보호자, 경로, 장소)로 파일을 찾을 수 있는가.
 
 ## 작업 순서
 

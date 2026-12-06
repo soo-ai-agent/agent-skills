@@ -10,14 +10,14 @@ description: >-
 # React: 컴포넌트와 훅의 타입
 
 화면, 컴포넌트, 훅에 타입을 붙이는 규칙이다. 「우아한 타입스크립트 with 리액트」 8장, 9장, 10장의 주제를
-다룬다. 책은 웹(DOM) 기준이라 React Native 에 맞게 바꿨고, CSS-in-JS(11장)와 상태 관리 라이브러리는 뺐다.
+다룬다. 책은 웹(DOM) 기준이라 React Native 에 맞게 바꿨고, CSS-in-JS(11장)와 상태 관리 라이브러리는 이
+프로젝트가 쓰지 않아 뺐다.
 
 > **출처** - 「우아한 타입스크립트 with 리액트」(우아한형제들, 한빛미디어)를 읽고 정리한 스터디 저장소
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **프로젝트 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(README, CLAUDE.md 등)가 어긋나면 규칙 문서를
-> 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 ## 한눈에 보기
 
@@ -45,7 +45,7 @@ interface Props {
   children?: ReactNode;
 }
 
-export function Notice({ title, body, children }: Props): ReactElement {
+export function StartupNotice({ title, body, children }: Props): ReactElement {
   return (
     <View style={styles.notice}>
       <Text style={styles.title}>{title}</Text>
@@ -101,12 +101,12 @@ export function RetryButton({ onRetry, ...rest }: Props): ReactElement {
   문제라면 그 값을 만드는 쪽을 고친다.
 
 ```ts
-const [products, setProducts] = useState<Product[]>([]);
+const [places, setPlaces] = useState<SavedPlace[]>([]);
 const hasShownDialog = useRef<boolean>(false);
 
 useEffect(() => {
-  void loadUser();
-}, [loadUser]);
+  void loadAppInfo();
+}, [loadAppInfo]);
 ```
 
 ## 커스텀 훅
@@ -120,15 +120,15 @@ useEffect(() => {
   `services` 의 순수 함수로 뺀다. 순수 함수는 훅 없이 테스트된다.
 
 ```ts
-export interface OrderStatusState {
-  orderStatus: OrderStatus;
-  cancelOrder: () => void;
+export interface OnboardingStatusState {
+  onboardingStatus: OnboardingStatus;
+  finishOnboarding: () => void;
 }
 
-export function useOrderStatus(): OrderStatusState {
-  const [orderStatus, setOrderStatus] = useState<OrderStatus>(OrderStatus.PENDING);
-  const cancelOrder = (): void => setOrderStatus(OrderStatus.CANCELLED);
-  return { orderStatus, cancelOrder };
+export function useOnboardingStatus(): OnboardingStatusState {
+  const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus>(OnboardingStatus.CHECKING);
+  const finishOnboarding = (): void => setOnboardingStatus(OnboardingStatus.SEEN);
+  return { onboardingStatus, finishOnboarding };
 }
 ```
 

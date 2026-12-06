@@ -6,21 +6,20 @@ paths:
 name: principle-simplicity
 description: >-
   제 1원칙(단순함이 최우선) 본문. 처음 보는 사람이 위에서 아래로 읽어 이해되는 코드를 쓰게 한다 - 쉬운 단어,
-  한 개념은 한 낱말, 불필요한 조건문/반복문 줄이기, 주석보다 코드를 먼저 풀기. TypeScript 코드나 규칙 문서를
-  쓰거나 고치거나 리뷰할 때 사용한다. "읽기 쉽게", "이름 짓기", "용어 통일", "같은 말을 다르게 부른다",
-  "주석 달까", "조건문이 많다" 요청에도 사용한다.
+  한 개념은 한 낱말, 불필요한 조건문/반복문 줄이기, 주석보다 코드를 먼저 풀기. TypeScript/React Native 코드나
+  규칙 문서를 쓰거나 고치거나 리뷰할 때 사용한다. "읽기 쉽게", "이름 짓기", "용어 통일", "같은 말을 다르게
+  부른다", "주석 달까", "조건문이 많다" 요청에도 사용한다.
 ---
 
 # 제 1원칙: 단순함이 최우선
 
-> 출처: 저장소 주인의 Kotlin 원칙 스킬 `kotlin-principle-simplicity` 를 TypeScript 에 맞게 옮겼다.
+> 출처: Kotlin 원칙 스킬 `kotlin-principle-simplicity` 을 TypeScript/React Native 에 맞게 옮겼다.
 > 제 2, 3, 4원칙은 **principle-minimal-change**, **principle-change-points**, **principle-data-flow** 에 있고,
 > 제 5원칙은 이 저장소에 없다. 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ponytail** - 지금 필요 없는 것을 만들지 않는 규칙, **frontend-fundamentals** - 변경하기
 > 쉬운 코드의 4가지 기준, **ts-types**/**ts-narrowing** - 타입 선언과 분기
 >
-> **프로젝트의 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(`README.md`, `CLAUDE.md` 등)가 어긋나면 규칙
-> 문서를 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 누구든지 처음 봐도 위에서 아래로 읽어 내려가며 이해되는 코드를 쓴다. 영리함보다 명료함, 압축보다 풀어쓰기.
 
@@ -31,7 +30,7 @@ description: >-
 | 규칙                              | 지키는 모양                                           |
 |-----------------------------------|-------------------------------------------------------|
 | 쉬운 단어로 쓴다                  | 사전을 찾아야 하는 낱말과 모호한 약어를 쓰지 않는다   |
-| 한 개념은 한 낱말로 부른다        | 같은 대상을 두 이름(주문/구매)으로 부르지 않는다      |
+| 한 개념은 한 낱말로 부른다        | 같은 대상을 두 이름(장소/위치)으로 부르지 않는다      |
 | 불필요한 조건문/반복문을 줄인다   | 이미 보장된 조건을 다시 검사하지 않는다               |
 | 주석을 달기 전에 코드를 먼저 푼다 | "무엇"은 이름과 구조로 드러내고, 주석에 기대지 않는다 |
 
@@ -56,33 +55,33 @@ description: >-
 
 ```ts
 // 피할 형태 - 약어와 뜻이 흐린 낱말
-function procOrd(d: Record<string, number>) {}
+function procLoc(d: Record<string, number>) {}
 
 // 이렇게 쓴다 - 이름만 읽어도 하는 일을 안다
-function cancelOrder(order: Order) {}
+function stopSharingLocation(share: Share) {}
 ```
 
 판단 기준: 처음 보는 사람이 이름만 읽고 무엇을 하는지 한 문장으로 말할 수 있는가.
 
 ## 한 개념은 한 낱말로 부른다
 
-같은 것을 가리키는 말이 둘이면(주문/구매, 고객/회원, 삭제/제거) 읽는 사람은 둘이 다른 것인지부터 의심한다.
+같은 것을 가리키는 말이 둘이면(장소/위치, 보호자/연락처, 삭제/제거) 읽는 사람은 둘이 다른 것인지부터 의심한다.
 그 의심을 푸는 유일한 방법이 코드를 다 읽어 보는 것이다.
 
 **도메인 이름은 코드와 문서에서 같아야 한다.** 타입/enum/DTO 필드/훅/화면/API 경로/규칙 문서가 전부 한 낱말을
 쓴다. 백엔드와 주고받는 대상은 백엔드가 쓰는 낱말을 따른다.
 
-낱말이 갈리면 검색이 끊긴다 - `customer` 로 찾으면 `member` 로 쓴 절반이 안 나오고, 고칠 곳을 빠뜨린다.
+낱말이 갈리면 검색이 끊긴다 - `guardian` 으로 찾으면 `contact` 로 쓴 절반이 안 나오고, 고칠 곳을 빠뜨린다.
 
 새 도메인 낱말을 정할 때는 이미 쓰고 있는 말을 먼저 찾는다. 바꾸기로 했으면 한 변경에서 전부 바꾼다 - 절반만
 바꾼 상태가 갈린 낱말보다 나쁘다.
 
 ```ts
-// 피할 형태 - 같은 대상을 customer, member, person 세 이름으로 부른다
-const member: Customer = findCustomer(personId);
+// 피할 형태 - 같은 대상을 guardian, contact, person 세 이름으로 부른다
+const contact: Guardian = findGuardian(personId);
 
 // 이렇게 쓴다
-const customer = findCustomer(customerId);
+const guardian = findGuardian(guardianId);
 ```
 
 판단 기준: 도메인 낱말 하나로 검색했을 때 그 대상을 다루는 코드와 문서가 전부 나오는가.
@@ -96,22 +95,22 @@ const customer = findCustomer(customerId);
 
 ```ts
 // 피할 형태 - 빈 목록이면 아래 반복도 0 을 돌려준다. 결과가 같은 분기다
-function totalPrice(items: OrderItem[]): number {
-  if (items.length === 0) {
+function totalDistance(steps: RouteStep[]): number {
+  if (steps.length === 0) {
     return 0;
   }
   let total = 0;
-  for (const item of items) {
-    total += item.price;
+  for (const step of steps) {
+    total += step.distanceMeters;
   }
   return total;
 }
 
 // 이렇게 쓴다
-function totalPrice(items: OrderItem[]): number {
+function totalDistance(steps: RouteStep[]): number {
   let total = 0;
-  for (const item of items) {
-    total += item.price;
+  for (const step of steps) {
+    total += step.distanceMeters;
   }
   return total;
 }
@@ -136,14 +135,15 @@ function totalPrice(items: OrderItem[]): number {
 "이 형태를 바꾸면 깨진다"를 주석으로만 지키는 코드는 구조가 약하다. 미묘한 패턴 + 사유 주석보다, 주석이 필요
 없는 더 단순한 형태(관용구/이름 붙인 함수)가 먼저다.
 
-그래도 남는 주석은 프로젝트의 규칙 문서가 허용하는 것뿐이다.
+그래도 남는 주석은 **code-conventions** 가 허용하는 두 가지뿐이다: `TODO` 와, 라이브러리를 쓰는 자리의 공식
+문서 링크.
 
 ```ts
 // 피할 형태 - 주석이 값이 "무엇"인지 설명한다
-const delay = 3000; // 재시도 전 대기 시간(ms)
+const delay = 3000; // 스플래시 최소 표시 시간(ms)
 
 // 이렇게 쓴다 - 이름이 설명한다
-const RETRY_DELAY_MS = 3_000;
+const SPLASH_MINIMUM_MS = 3_000;
 ```
 
 판단 기준: 주석을 지워도 코드만으로 같은 정보를 읽을 수 있는가. 읽을 수 있으면 지운다.
@@ -153,15 +153,15 @@ const RETRY_DELAY_MS = 3_000;
 1. 이번 변경에서 새로 짓거나 바꾼 이름을 모두 적고, 같은 대상을 부르는 기존 낱말을 검색한다.
    완료 기준: 새 이름마다 기존 낱말이 없거나 기존 낱말과 같다.
 2. 새로 쓴 분기마다 "지우면 결과가 바뀌는 입력"을 하나씩 댄다. 대지 못한 분기는 지운다.
-3. 새로 단 주석마다 프로젝트의 규칙 문서가 허용하는 주석인지 본다. 아니면 이름이나 구조로 옮기고 주석을 지운다.
+3. 새로 단 주석마다 `TODO`/공식 문서 링크인지 본다. 아니면 이름이나 구조로 옮기고 주석을 지운다.
 4. 다른 규칙을 지키려다 코드가 읽기 어려워졌으면 그 규칙 적용을 멈추고 사용자에게 알린다.
 
 ## 적발 신호
 
 | 신호                                                  | 왜 문제인가                                    |
 |-------------------------------------------------------|------------------------------------------------|
-| 약어나 뜻이 흐린 이름 (`procOrd`, `d`, `tmp2`)        | 이름만 읽고 하는 일을 말할 수 없다             |
-| 같은 대상을 두 낱말로 부름 (`customer` 와 `member`)   | 검색이 끊겨 고칠 곳을 빠뜨린다                 |
+| 약어나 뜻이 흐린 이름 (`procLoc`, `d`, `tmp2`)        | 이름만 읽고 하는 일을 말할 수 없다             |
+| 같은 대상을 두 낱말로 부름 (`guardian` 과 `contact`)  | 검색이 끊겨 고칠 곳을 빠뜨린다                 |
 | 낱말을 절반만 바꾼 변경                               | 갈린 낱말보다 나쁜 상태가 남는다               |
 | 타입이 보장하는 조건의 재검사 (`string` 값의 `?? ""`) | 읽는 사람이 "없을 수도 있나"를 의심하게 만든다 |
 | 이미 오류를 잡은 함수에 다시 두른 `catch`             | 읽을 줄만 늘고 하는 일이 없다                  |
@@ -175,5 +175,5 @@ const RETRY_DELAY_MS = 3_000;
 - [ ] 새 이름마다 처음 보는 사람이 하는 일을 한 문장으로 말할 수 있는가
 - [ ] 같은 대상을 부르는 기존 낱말을 검색했고, 그 낱말을 그대로 썼는가
 - [ ] 새 분기마다 "지우면 결과가 바뀌는 입력"을 댈 수 있는가
-- [ ] 남긴 주석이 전부 프로젝트의 규칙 문서가 허용하는 주석인가
+- [ ] 남긴 주석이 전부 `TODO` 이거나 공식 문서 링크인가
 - [ ] 다른 규칙을 지키느라 코드가 읽기 어려워지지 않았는가

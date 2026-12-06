@@ -15,8 +15,7 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **프로젝트 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(README, CLAUDE.md 등)가 어긋나면 규칙 문서를
-> 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 ## 한눈에 보기
 
@@ -30,15 +29,17 @@ description: >-
 ## 요청은 api 층에서만 한다
 
 - 화면과 훅에서 `axios` 를 직접 부르지 않는다. 도메인의 `api` 파일에 함수로 둔다.
-- 요청은 프로젝트의 공용 HTTP 클라이언트로만 보낸다. 공용 클라이언트는 응답 본문만 돌려주고, HTTP 오류는
-  `Error` 하위 클래스로 던진다.
-- 공통 설정(기본 주소, 제한 시간, 공통 헤더)은 공용 HTTP 클라이언트 한 곳에 둔다. 요청마다 다시 적지 않는다.
-- 요청 함수의 반환 타입은 `Promise<응답 타입>` 으로 적고, 제네릭으로 응답 타입을 넘긴다. 응답을 `as` 로
-  단언하지 않는다.
+- 요청은 `src/common/api/httpClient.ts` 의 `api.get`/`api.post`/`api.put`/`api.delete` 로만 보낸다. 응답 본문만
+  돌려주고, HTTP 오류는 `ApiError` 로 던진다.
+- 공통 설정(기본 주소, 제한 시간, 공통 헤더)은 `src/common/api/httpClient.ts` 한 곳에 있다. 요청마다 다시 적지
+  않는다.
+- 경로는 상수로 빼지 않고 `api.get("/api/app-info")` 처럼 호출하는 자리에 문자열로 적는다.
+- 요청 함수의 반환 타입은 `Promise<응답 타입>` 으로 적고, `api.get<응답 타입>(...)` 처럼 제네릭으로 응답
+  타입을 넘긴다. 응답을 `as` 로 단언하지 않는다.
 
 ```ts
-export function requestUser(id: string): Promise<UserResponse> {
-  return http.get<UserResponse>(`/users/${id}`);
+export function requestAppInfo(): Promise<ServerInfo> {
+  return api.get<ServerInfo>("/api/app-info");
 }
 ```
 
@@ -55,20 +56,21 @@ export function requestUser(id: string): Promise<UserResponse> {
 - 응답 DTO 를 화면까지 그대로 내려보내지 않는다. `services` 에서 앱이 쓰는 타입으로 한 번 바꾼다. 서버 필드가
   바뀌어도 고칠 곳이 한 곳이다.
 - 선택 필드는 이 자리에서 빈 문자열, 빈 배열, `0` 으로 정규화한다. 안쪽 코드에 `null`/`undefined` 검사가 퍼지지
-  않는다.
+  않는다. (**code-conventions** 규칙)
 - 성공/실패/대기는 판별 필드가 있는 유니온으로 돌려준다. 실패를 `null` 이나 빈 객체로 표현하지 않는다.
 
 ```ts
-export async function getUser(id: string): Promise<UserResult> {
+export async function getAppInfo(): Promise<AppInfoResult> {
   try {
-    const data = await requestUser(id);
+    const data = await requestAppInfo();
     return {
-      status: UserStatus.SUCCESS,
-      name: data.name ?? "",
-      email: data.email ?? "",
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: data.serverVersion ?? "",
+      updateRequirement: judgeUpdateRequirement(data),
+      ipCountryCode: data.ipCountryCode ?? "",
     };
   } catch {
-    return { status: UserStatus.FAILED };
+    return { status: AppInfoStatus.FAILED };
   }
 }
 ```
@@ -79,15 +81,15 @@ export async function getUser(id: string): Promise<UserResult> {
 - 호출하는 쪽이 구분해서 처리해야 하는 실패는 `Error` 하위 클래스로 만든다. 메시지 문자열을 비교해서 가르지
   않는다.
 - 하위 클래스는 `name` 을 정하고, 필요한 값(상태 코드 등)을 `readonly` 필드로 갖는다.
-- HTTP 오류를 `Error` 하위 클래스로 바꾸는 일은 응답 인터셉터가 한다. 요청마다 다시 바꾸지 않는다.
-- 응답이 없는 실패(네트워크 끊김, 제한 시간 초과)는 HTTP 오류가 아니다. 둘을 같은 분기로 뭉치지 않는다.
+- HTTP 오류를 `ApiError` 로 바꾸는 일은 응답 인터셉터가 이미 한다. 요청마다 다시 바꾸지 않는다.
+- 응답이 없는 실패(네트워크 끊김, 제한 시간 초과)는 `ApiError` 가 아니다. 둘을 같은 분기로 뭉치지 않는다.
 
 ```ts
 try {
-  await payOrder(orderId, payment);
+  await updateShareLocation(token, location);
 } catch (error) {
-  if (error instanceof PaymentDeclinedError) {
-    showPaymentRetry();
+  if (error instanceof ShareExpiredError) {
+    stopSharing();
     return;
   }
   throw error;
@@ -98,7 +100,7 @@ try {
 
 | 실패의 성격                      | 처리하는 곳                                |
 |----------------------------------|--------------------------------------------|
-| 모든 요청에 공통(상태 코드 변환) | 공용 HTTP 클라이언트의 인터셉터            |
+| 모든 요청에 공통(상태 코드 변환) | `httpClient` 의 인터셉터                   |
 | 그 기능에서만 뜻이 있는 실패     | 도메인의 `api`/`services` 가 클래스로 던짐 |
 | 사용자에게 무엇을 보여줄지       | `hooks` 가 상태로 바꾸고 `screens` 가 그림 |
 
@@ -114,12 +116,12 @@ try {
 - 쿼리 키는 요청을 결정하는 값을 모두 담는다. 키에 빠진 값이 바뀌면 옛 결과가 그대로 보인다.
 
 ```ts
-const { data, isError, error }: UseQueryResult<Product[], Error> = useQuery({
-  queryKey: ["products", keyword],
-  queryFn: () => searchProducts(keyword),
+const { data, isError, error }: UseQueryResult<NativeDestination[], Error> = useQuery({
+  queryKey: ["places", keyword],
+  queryFn: () => searchPlaces(keyword),
 });
-const products: Product[] = data ?? [];
-const isUnavailable: boolean = isError && error instanceof ProductSearchUnavailableError;
+const places: NativeDestination[] = data ?? [];
+const isUnavailable: boolean = isError && error instanceof PlaceSearchUnavailableError;
 ```
 
 ## 테스트에서 API 를 대신하는 법
@@ -127,11 +129,11 @@ const isUnavailable: boolean = isError && error instanceof ProductSearchUnavaila
 - 서버를 실제로 부르지 않는다. `jest.mock` 으로 도메인의 `api` 모듈을 대신하고, `services` 와 `hooks` 는 진짜
   코드를 돌린다.
 - 대신 넣는 응답에도 응답 타입을 붙인다. 서버 계약이 바뀌면 테스트 데이터에서 컴파일 오류가 나야 한다.
-- 성공 한 번만 보지 않는다. 필드가 빠진 응답과 실패(HTTP 오류, 네트워크 오류)도 한 번씩 넣어 본다.
+- 성공 한 번만 보지 않는다. 필드가 빠진 응답과 실패(`ApiError`, 네트워크 오류)도 한 번씩 넣어 본다.
 
 ```ts
-jest.mock("../api/user");
+jest.mock("../../../src/splash/api/appInfo");
 
-const userResponse: UserResponse = { name: "Kim" };
-jest.mocked(requestUser).mockResolvedValue(userResponse);
+const serverInfo: ServerInfo = { serverVersion: "1.2.0" };
+jest.mocked(requestAppInfo).mockResolvedValue(serverInfo);
 ```

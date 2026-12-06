@@ -15,8 +15,7 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **프로젝트 규칙 문서가 앞선다.** 이 스킬과 프로젝트의 규칙 문서(README, CLAUDE.md 등)가 어긋나면 규칙 문서를
-> 따른다.
+> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
 
 ## 먼저 필요한지 묻는다
 
@@ -72,8 +71,8 @@ function sortByName<Item extends { name: string }>(items: Item[]): Item[] {
 | `Awaited<P>`     | `Promise` 가 풀린 뒤의 타입      |
 
 ```ts
-type ProductDraft = Omit<Product, "id">;
-type UserResult = Awaited<ReturnType<typeof getUser>>;
+type SavedPlaceDraft = Omit<SavedPlace, "id">;
+type AppInfo = Awaited<ReturnType<typeof getAppInfo>>;
 ```
 
 ## 인덱스 접근과 매핑 타입
@@ -83,7 +82,7 @@ type UserResult = Awaited<ReturnType<typeof getUser>>;
   유틸리티로 되면 직접 쓰지 않는다.
 
 ```ts
-type OrderItem = Order["items"][number];
+type Coordinates = RouteOption["path"][number];
 type Flags<T> = { [K in keyof T]: boolean };
 ```
 
