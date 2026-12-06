@@ -1,6 +1,6 @@
 # 4. 결합도 (Coupling)
 
-출처: Frontend Fundamentals (토스), MIT — https://frontend-fundamentals.com/code-quality/code/
+출처: Frontend Fundamentals (토스), MIT - https://frontend-fundamentals.com/code-quality/code/
 
 코드를 수정했을 때의 영향범위. 영향범위가 적어서 변경에 따른 범위를 예측할 수 있는 코드가 수정하기 쉽다.
 
@@ -73,13 +73,15 @@ export function usePageState() {
 
 #### 결합도
 
-이 Hook은 "이 페이지에 필요한 모든 쿼리 매개변수를 관리하는 것"이라는 광범위한 책임을 가지고 있어요. 이로 인해 페이지 내의 컴포넌트나 다른 훅들이 이 훅에 의존하게 될 수 있으며, 코드 수정을 할 때 영향 범위가 급격히 확장될 수 있어요.
+이 Hook은 "이 페이지에 필요한 모든 쿼리 매개변수를 관리하는 것"이라는 광범위한 책임을 가지고 있어요. 이로 인해 페이지 내의 컴포넌트나 다른 훅들이 이 훅에 의존하게 될 수 있으며, 코드 수정을 할 때 영향
+범위가 급격히 확장될 수 있어요.
 
 시간이 지나며 이 Hook은 유지 관리가 점점 어려워지고, 수정하기 힘든 코드로 발전할 수 있어요.
 
 > **info**
 >
-> 이 Hook은 [가독성](https://frontend-fundamentals.com/code-quality/code/examples/use-page-state-readability.html) 관점으로도 볼 수 있어요.
+> 이 Hook은 [가독성](https://frontend-fundamentals.com/code-quality/code/examples/use-page-state-readability.html) 관점으로도 볼 수
+> 있어요.
 
 
 ### ✏️ 개선해보기
@@ -232,7 +234,8 @@ function ItemEditBody({
 
 #### 결합도
 
-이 컴포넌트는 부모인 `ItemEditModal`과 자식인 `ItemEditBody`, `ItemEditList` 등이 동일한 값인 `recommendedItems`, `onConfirm`, `keyword` 등을 prop으로 공유하고 있어요.
+이 컴포넌트는 부모인 `ItemEditModal`과 자식인 `ItemEditBody`, `ItemEditList` 등이 동일한 값인 `recommendedItems`, `onConfirm`, `keyword` 등을
+prop으로 공유하고 있어요.
 부모 컴포넌트가 prop을 그대로 자식 컴포넌트에게 넘겨주는 [Props Drilling](https://kentcdodds.com/blog/prop-drilling)이 발생하고 있어요.
 
 Props Drilling이 발생하면, prop을 불필요하게 참조하는 컴포넌트의 숫자가 많아져요.
@@ -343,7 +346,8 @@ function ItemEditList({ keyword, onConfirm }) {
 >
 > 2. ContextAPI를 사용하기 전, `children` prop을 이용해서 컴포넌트를 전달해 depth를 줄일 수 있어요.
 >
->    데이터를 사용하지 않는 단순히 값을 전달하기 위한 용도의 컴포넌트는 props가 컴포넌트의 역할과 의도를 나타내지 않을 수 있어요. 이러한 경우에 조합(Composition) 패턴을 사용한다면 불필요한 depth를 줄일 수 있어요.
+>    데이터를 사용하지 않는 단순히 값을 전달하기 위한 용도의 컴포넌트는 props가 컴포넌트의 역할과 의도를 나타내지 않을 수 있어요. 이러한 경우에 조합(Composition) 패턴을 사용한다면 불필요한
+>    depth를 줄일 수 있어요.
 >
 > 위 내용을 먼저 고려를 해보고 접근 방법이 모두 맞지 않을 때 최후의 방법으로 ContextAPI를 사용해야 해요.
 >

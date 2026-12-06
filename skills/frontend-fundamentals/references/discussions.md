@@ -25,7 +25,7 @@
 - `enum`은 트리 셰이킹이 어렵고, `as const`는 가독성이 떨어질 수 있다
 - `const enum`은 인라이닝을 지원하지만 `isolatedModules`가 켜지면 동작이 달라진다
 - TypeScript는 JavaScript 친화적 방향으로 이동 중(`--erasableSyntaxOnly`)
-- Node.js와 TC39의 움직임: TypeScript 특수 문법의 유지·표준화 가능성
+- Node.js와 TC39의 움직임: TypeScript 특수 문법의 유지/표준화 가능성
 
 ## 한 줄 `if (A) return null;` vs 중괄호 ([#41](https://github.com/toss/frontend-fundamentals/discussions/41))
 

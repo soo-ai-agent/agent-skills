@@ -1,8 +1,8 @@
 # 2. 예측 가능성 (Predictability)
 
-출처: Frontend Fundamentals (토스), MIT — https://frontend-fundamentals.com/code-quality/code/
+출처: Frontend Fundamentals (토스), MIT - https://frontend-fundamentals.com/code-quality/code/
 
-함께 협업하는 동료들이 함수나 컴포넌트의 동작을 얼마나 예측할 수 있는지. 일관적인 규칙을 따르고, 이름·파라미터·반환 값만 보고도 동작을 알 수 있다.
+함께 협업하는 동료들이 함수나 컴포넌트의 동작을 얼마나 예측할 수 있는지. 일관적인 규칙을 따르고, 이름/파라미터/반환 값만 보고도 동작을 알 수 있다.
 
 ## 목차
 
@@ -51,7 +51,8 @@ export async function fetchUser() {
 
 #### 예측 가능성
 
-이 코드는 기능적으로 문제가 없지만, 읽는 사람에게 혼란을 줄 수 있어요. `http.get`을 호출하는 개발자는 이 함수가 원래의 HTTP 라이브러리가 하는 것처럼 단순한 GET 요청을 보내는 것으로 예상하지만, 실제로는 토큰을 가져오는 추가 작업이 수행돼요.
+이 코드는 기능적으로 문제가 없지만, 읽는 사람에게 혼란을 줄 수 있어요. `http.get`을 호출하는 개발자는 이 함수가 원래의 HTTP 라이브러리가 하는 것처럼 단순한 GET 요청을 보내는 것으로 예상하지만,
+실제로는 토큰을 가져오는 추가 작업이 수행돼요.
 
 오해로 인해서 기대 동작과 실제 동작의 차이가 생기고, 버그가 발생하거나, 디버깅 과정을 복잡하고 혼란스럽게 만들 수 있어요.
 
@@ -133,7 +134,8 @@ function useServerTime() {
 
 ##### 예측 가능성
 
-서버 API를 호출하는 Hook의 반환 타입이 서로 다르다면, 동료들은 이런 Hook을 쓸 때마다 반환 타입이 무엇인지 확인해야 해요. `Query` 객체를 반환한다면 `data`를 꺼내야 하고, 데이터만 반환한다면 그대로 값을 사용할 수 있죠.
+서버 API를 호출하는 Hook의 반환 타입이 서로 다르다면, 동료들은 이런 Hook을 쓸 때마다 반환 타입이 무엇인지 확인해야 해요. `Query` 객체를 반환한다면 `data`를 꺼내야 하고, 데이터만 반환한다면
+그대로 값을 사용할 수 있죠.
 
 같은 종류의 동작을 하는 코드가 일관적인 규칙에 따르고 있지 않으면 코드를 읽고 쓰는 데 헷갈려요.
 
@@ -208,7 +210,8 @@ function checkIsAgeValid(age: number) {
 
 유효성 검사 함수의 반환 값이 다르다면, 동료들은 함수를 쓸 때마다 반환 타입을 확인해야 해서 혼란이 생겨요.
 
-특히 [엄격한 불리언 검증](https://typescript-eslint.io/rules/strict-boolean-expressions/)과 같은 기능을 사용하지 않는 경우, 코드의 오류가 생기는 원인이 될 수 있어요.
+특히 [엄격한 불리언 검증](https://typescript-eslint.io/rules/strict-boolean-expressions/)과 같은 기능을 사용하지 않는 경우, 코드의 오류가 생기는 원인이 될 수
+있어요.
 
 ```typescript
 // 이 코드는 이름이 규칙에 맞는지 올바르게 검증해요
