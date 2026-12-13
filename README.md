@@ -46,6 +46,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | common     | `commit-convention`               | 커밋 메시지 형식, 커밋 단위, 커밋 전 검증                                     |
 | common     | `commit-splitting`                | 섞인 변경과 이미 만든 커밋을 역할별 커밋으로 나누기                           |
 | common     | `markdown-style`                  | Markdown 문서의 줄 길이, 줄바꿈, 목록, 표 형식                                |
+| common     | `code-reviewer`                   | 리뷰: 함수 이름과 추상화 높이, 바뀐 파일에 맞는 스킬을 지켰는지 판정          |
 | typescript | `principle-simplicity`            | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
 | typescript | `principle-minimal-change`        | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
 | typescript | `principle-change-points`         | 제 3원칙: 고칠 곳을 한 곳으로 모으기, enum 분기의 빠짐 검사                   |
