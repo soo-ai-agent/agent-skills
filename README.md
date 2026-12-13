@@ -57,6 +57,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | typescript | `ts-project`                      | 타입 검사, tsconfig, 타입 파일 위치                                           |
 | react      | `code-conventions`                | 코드 스타일과 구조 관례. 다른 스킬과 어긋나면 이 스킬이 앞섭니다              |
 | react      | `frontend-fundamentals`           | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)          |
+| react      | `layer-app-main`                  | 진입 파일과 전역 provider 에 둘 것과 두지 않을 것                             |
 | react      | `layer-app-root`                  | 루트 컴포넌트 `App.tsx` 에 둘 것과 다른 곳으로 보낼 것                        |
 | react      | `review-react`                    | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                          | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
