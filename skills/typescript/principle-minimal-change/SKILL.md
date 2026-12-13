@@ -13,11 +13,12 @@ description: >-
 
 # 제 2원칙: 최소 수정, 무파괴
 
-> 출처: Kotlin 원칙 스킬 `kotlin-principle-minimal-change` 을 TypeScript/React Native 에 맞게 옮겼다.
+> 출처: `kotlin-principle-minimal-change` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **agentic-coding** - 바꾼 뒤 확인하고 보고하는 순서, **principle-simplicity** - 제 1원칙
 >
-> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
+> 적용한 저장소에 **code-conventions** 스킬이 있으면, 저장소 문서에 없는 관례는 그 스킬을 따른다.
 
 코드에 손댈 때는 기존 코드를 최소한으로만 건드리고, 이미 동작하는 것을 절대 깨지 않는다. 새 방식을 도입하기 전에
 이 프로젝트가 이미 쓰고 있는 방식을 먼저 찾아 그대로 따른다.
@@ -37,7 +38,7 @@ description: >-
 
 - 코드나 문서를 고치기 시작할 때 (기능 추가, 버그 수정, 리뷰 반영, 단순화, 질문에 답하기 모두)
 - 고치던 중 옆에서 같은 문제나 쓰이지 않아 보이는 코드를 발견했을 때
-- 여러 곳이 쓰는 함수/훅/컴포넌트/공용 모듈(`src/common`)을 고쳐야 할 때
+- 여러 곳이 쓰는 함수/훅/컴포넌트/공용 모듈을 고쳐야 할 때
 - 커밋을 만들기 전에 diff 를 점검할 때
 
 ## 이미 쓰는 방식을 따른다
@@ -45,8 +46,8 @@ description: >-
 같은 일을 하는 방식이 저장소에 이미 있으면 그 방식을 쓴다. 더 나은 방식이 있어 보여도 이번 변경에서 바꾸지 않고
 알린다 - 방식이 두 개가 되는 순간 읽는 사람은 둘의 차이부터 찾아야 한다.
 
-이 저장소에 이미 있는 방식의 예: 서버 요청은 `api.get`/`api.post`, 사용자 안내는 `notify`, 기기 저장은 도메인의
-`api/*Storage.ts`, 오류 구분은 `Error` 하위 클래스.
+이미 있는 방식의 예: 서버 요청을 보내는 공용 함수, 사용자에게 안내하는 함수, 기기에 저장하는 모듈, 오류를 가르는
+`Error` 하위 클래스.
 
 판단 기준: 이번에 쓴 방식(오류 처리, 서버 호출, 저장, 테스트 준비)과 같은 일을 하는 기존 코드를 검색해 보았는가.
 
@@ -78,7 +79,7 @@ const registeredPlaces: SavedPlace[] = savedPlaces.filter((savedPlace) => savedP
 피할 형태: 경로 목록 정렬 오류를 고친다 (+ 파일 전체 포맷 정리, 함수 이름 변경)
 
 이렇게 쓴다:
-  useRouteComparison 의 함수 이름을 정리한다
+  useRouteCompare 의 함수 이름을 정리한다
   경로 목록 정렬 오류를 고친다
 ```
 

@@ -16,7 +16,8 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
+> 적용한 저장소에 **code-conventions** 스킬이 있으면, 저장소 문서에 없는 관례는 그 스킬을 따른다.
 
 ## 한눈에 보기
 
@@ -65,7 +66,7 @@ try {
 
 ## enum
 
-- 상태, 종류, 구분 코드처럼 허용 값이 정해진 집합은 enum 으로 선언한다. (**code-conventions** 규칙)
+- 상태, 종류, 구분 코드처럼 허용 값이 정해진 집합은 enum 으로 선언한다.
 - 멤버는 `UPPER_SNAKE_CASE` 로 쓰고, 값은 문자열로 명시한다. 숫자 enum 은 범위 밖 숫자도 대입되므로 쓰지
   않는다.
 - 비교와 대입은 문자열이 아니라 enum 멤버로 한다.
@@ -76,7 +77,7 @@ try {
 export enum GpsRegion {
   CHECKING = "CHECKING",
   KOREA = "KOREA",
-  ABROAD = "ABROAD",
+  OUTSIDE_KOREA = "OUTSIDE_KOREA",
 }
 ```
 
@@ -90,7 +91,7 @@ export enum GpsRegion {
 | `null`      | 값이 없음을 일부러 표시했다 | 외부 API 가 그렇게 줄 때만                 |
 
 - `null` 과 `undefined` 를 같은 뜻으로 섞어 쓰지 않는다. 선택 필드는 API 경계에서 빈 문자열, 빈 배열, 0 으로
-  정규화한다. (**code-conventions** 규칙)
+  정규화한다.
 - "아직 모름"은 `null` 대신 상태 enum(`CHECKING` 등)으로 나타낸다.
 
 ## 배열과 튜플
@@ -128,8 +129,8 @@ type ColorName = keyof typeof colors;
 
 ## 자료형 선언은 필수다
 
-- 변수, 상수, 구조 분해, 함수의 매개변수와 반환 타입을 모두 적는다. 추론에 맡기지 않는다. (**code-conventions** 규칙,
-  `eslint` 의 `typedef`/`explicit-function-return-type` 이 검사한다)
+- 변수, 상수, 구조 분해, 함수의 매개변수와 반환 타입을 모두 적는다. 추론에 맡기지 않는다.
+  (`eslint` 의 `typedef`/`explicit-function-return-type` 으로 검사한다)
 - 리터럴 타입이 아니라 일반 타입을 적는다(`3000` 이 아니라 `number`). enum 멤버는 그 enum 타입을 적는다.
 - 예외는 두 가지다: `StyleSheet.create` 로 만드는 `*.styles.ts` 의 `styles`, 그리고 콜백의 매개변수
   (`items.map((item) => ...)`).

@@ -11,12 +11,13 @@ description: >-
 
 # 제 4원칙: 데이터 흐름
 
-> 출처: Kotlin 원칙 스킬 `kotlin-principle-data-flow` 을 TypeScript/React Native 에 맞게 옮겼다.
+> 출처: `kotlin-principle-data-flow` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ts-api** - 요청/응답 타입과 API 경계, **ts-types** - 타입 선언,
 > **ts-react** - 상태를 어디에 둘지
 >
-> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
+> 적용한 저장소에 **code-conventions** 스킬이 있으면, 저장소 문서에 없는 관례는 그 스킬을 따른다.
 
 하나의 값은 경계를 지나도 그 이름과 형태가 변하지 않는다.
 
@@ -62,7 +63,7 @@ const guardianName: string = guardian.name;
 정한다.
 
 서버가 정말 빠뜨릴 수 있는 필드는 응답 DTO 에만 `?` 로 적고, `api`/`services` 경계에서 **한 번** 빈 문자열, 빈 배열,
-`0` 으로 바꾼다. 그 안쪽의 타입은 필수 필드다. (**code-conventions** 규칙)
+`0` 으로 바꾼다. 그 안쪽의 타입은 필수 필드다.
 
 판단 기준: 보정 코드를 지웠을 때 깨지는 것이 실제 데이터인가, 어긋난 타입 선언인가. 선언이면 선언을 맞춘다.
 
@@ -86,10 +87,10 @@ const guardianName: string = guardian.name;
 
 ```ts
 // 피할 형태 - 무엇이 들어오는지 몰라 전부 받는다
-function parseEtaMinutes(value: any): number {}
+function readRouteMinutes(value: any): number {}
 
 // 이렇게 쓴다 - 실제로 들어오는 것은 문자열 하나다
-function parseEtaMinutes(time: string, fallbackMinutes: number): number {}
+function readRouteMinutes(time: string, defaultMinutes: number): number {}
 
 // 피할 형태 - 이미 string 인 값에 String() 을 덧씌운다
 const label: string = String(place.name);
@@ -111,11 +112,11 @@ const minutes: number = Number(inputText);
 // 피할 형태 - 남은 거리를 상태로 들고, 위치가 바뀔 때마다 useEffect 로 맞춘다
 const [remainingMeters, setRemainingMeters] = useState<number>(0);
 useEffect(() => {
-  setRemainingMeters(pathLengthMeters(displayPath));
+  setRemainingMeters(getPathLengthMeters(displayPath));
 }, [displayPath]);
 
 // 이렇게 쓴다 - 남은 거리는 경로에서 계산한다
-const remainingMeters: number = pathLengthMeters(displayPath);
+const remainingMeters: number = getPathLengthMeters(displayPath);
 ```
 
 - props 나 다른 상태에서 나오는 값은 `useState` 로 복사하지 않는다.

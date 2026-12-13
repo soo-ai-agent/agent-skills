@@ -16,24 +16,25 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
+> 적용한 저장소에 **code-conventions** 스킬이 있으면, 저장소 문서에 없는 관례는 그 스킬을 따른다.
 
 ## 한눈에 보기
 
 | 하려는 일                 | 방법                                              |
 |---------------------------|---------------------------------------------------|
-| 타입 검사                 | `npm run typecheck` (`tsc --noEmit`)              |
+| 타입 검사                 | `tsc --noEmit` (저장소의 타입 검사 스크립트)      |
 | 타입 오류가 났다          | 원인을 고친다. 주석이나 `as` 로 끄지 않는다       |
 | 타입만 가져온다           | `import type`                                     |
-| 도메인 안에서만 쓰는 타입 | `src/<도메인>/types`, `src/<도메인>/enums`        |
-| 여러 도메인이 쓰는 타입   | `src/common/types`, `src/common/enums`            |
+| 도메인 안에서만 쓰는 타입 | 그 도메인의 `types`, `enums`                      |
+| 여러 도메인이 쓰는 타입   | 공용 `types`, `enums`                             |
 | 타입 없는 라이브러리      | `@types/...` 를 먼저 찾고, 없으면 `.d.ts` 로 선언 |
 
 ## 컴파일러가 하는 일과 안 하는 일
 
-- 타입 검사와 코드 변환은 따로 돈다. 이 프로젝트에서 변환은 Babel 이 하고, `tsc` 는 검사만 한다
+- 타입 검사와 코드 변환은 따로 돈다. 변환을 Babel 같은 번들러가 하는 저장소에서 `tsc` 는 검사만 한다
   (`tsc --noEmit`).
-- **타입 오류가 있어도 앱은 빌드되고 실행된다.** 넘기기 전에 `npm run typecheck` 를 직접 돌린다.
+- **타입 오류가 있어도 앱은 빌드되고 실행된다.** 넘기기 전에 타입 검사를 직접 돌린다.
 - **타입은 실행 중에 없다.** 서버 응답, 저장된 값, WebView 메시지처럼 밖에서 온 값은 타입을 적었다고 검증되지
   않는다. 실행 중 검사는 타입 가드로 따로 한다(`ts-narrowing`).
 - Babel 은 파일을 하나씩 변환한다. 다른 파일의 정보가 필요한 문법(`const enum`, `namespace`)은 쓰지 않는다.
@@ -60,15 +61,15 @@ description: >-
 
 ## 타입 파일의 위치
 
-- 타입은 쓰는 곳 가까이에 둔다. 한 파일에서만 쓰면 그 파일에, 한 도메인에서만 쓰면 `src/<도메인>/types` 에 둔다.
-- 두 도메인 이상이 쓰게 되었을 때 `src/common/types` 로 올린다. 미리 올려 두지 않는다.
+- 타입은 쓰는 곳 가까이에 둔다. 한 파일에서만 쓰면 그 파일에, 한 도메인에서만 쓰면 그 도메인의 `types` 에 둔다.
+- 두 도메인 이상이 쓰게 되었을 때 공용 `types` 로 올린다. 미리 올려 두지 않는다.
 - enum 은 `enums`, 그 밖의 타입은 `types` 에 둔다.
 - 서버와 주고받는 모양(DTO)과 앱이 쓰는 모양은 파일을 나눈다(`ts-api`).
 - 타입만 가져올 때는 `import type` 을 쓴다. 변환 뒤에 import 가 남지 않고, 순환 참조가 실행 중 문제로 번지지
   않는다. enum 은 실행 중에도 있는 값이므로, 멤버를 값으로 쓰면 일반 `import` 로 가져온다.
 
 ```ts
-import { StartupState } from "../enums/startup";
+import { GpsRegion } from "../enums/startup";
 import type { StartupResult } from "../types/startup";
 ```
 
@@ -89,7 +90,7 @@ declare module "legacy-geo" {
 ## 객체로 묶을지 함수로 둘지
 
 - 기본은 **함수와 평범한 객체**다. 판단과 계산은 `services` 의 순수 함수로 쓴다.
-- 클래스는 필요한 곳에만 쓴다. 이 프로젝트에서는 `instanceof` 로 가를 오류(`Error` 하위 클래스)가 그 경우다.
+- 클래스는 필요한 곳에만 쓴다. `instanceof` 로 가를 오류(`Error` 하위 클래스)가 그 경우다.
 - 구현이 하나뿐인 인터페이스, 한 번만 쓰는 상속 구조를 만들지 않는다. 두 번째 구현이 생길 때 뽑는다.
-- 층마다 맡은 일이 하나다. 의존 방향은 `screens -> hooks -> services -> api -> lib` 한쪽으로만 흐르고,
-  아래층이 위층을 가져오지 않는다. (**code-conventions** 규칙)
+- 층마다 맡은 일이 하나다. 의존 방향은 `screens -> components -> hooks -> services -> api -> lib`
+  한쪽으로만 흐르고, 아래층이 위층을 가져오지 않는다. (`import-boundaries` 스킬)

@@ -12,12 +12,13 @@ description: >-
 
 # 제 3원칙: 변경 지점 통제
 
-> 출처: Kotlin 원칙 스킬 `kotlin-principle-change-points` 을 TypeScript/React Native 에 맞게 옮겼다.
+> 출처: `kotlin-principle-change-points` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ts-narrowing** - `never` 검사와 판별 유니온, **ts-types** - enum 과 `Record`,
 > **frontend-fundamentals** - 응집도와 결합도, **ponytail** - 과설계 막기
 >
-> **code-conventions 가 앞선다.** 이 스킬과 **code-conventions** 스킬이 어긋나면 **code-conventions** 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
+> 적용한 저장소에 **code-conventions** 스킬이 있으면, 저장소 문서에 없는 관례는 그 스킬을 따른다.
 
 요구는 반드시 바뀐다. 필드가 늘고, 이름이 바뀌고, 새 종류가 생긴다.
 
@@ -116,19 +117,18 @@ enum 이나 판별 유니온에 새 값이 생겼을 때 빠뜨린 분기가 컴
 `default` 나 기본값으로 조용히 넘기거나 `===` 를 나열하면 새 종류가 늘 때마다 버그가 숨는다.
 
 ```ts
-// 피할 형태 - StartupState 에 새 값이 생기면 조용히 false 가 된다
-function isBlocked(state: StartupState): boolean {
-  return state === StartupState.ABROAD || state === StartupState.UPDATE_REQUIRED;
+// 피할 형태 - GpsRegion 에 새 값이 생기면 조용히 false 가 된다
+function isLocated(gpsRegion: GpsRegion): boolean {
+  return gpsRegion === GpsRegion.KOREA || gpsRegion === GpsRegion.OUTSIDE_KOREA;
 }
 
 // 이렇게 쓴다 - 새 값이 생기면 이 표에서 컴파일이 멈춘다
-const IS_BLOCKED: Record<StartupState, boolean> = {
-  [StartupState.CONNECTING_SERVER]: false,
-  [StartupState.CHECKING_LOCATION]: false,
-  [StartupState.PASSED]: false,
-  [StartupState.SERVER_UNREACHABLE]: false,
-  [StartupState.ABROAD]: true,
-  [StartupState.UPDATE_REQUIRED]: true,
+const IS_LOCATED: Record<GpsRegion, boolean> = {
+  [GpsRegion.CHECKING]: false,
+  [GpsRegion.KOREA]: true,
+  [GpsRegion.OUTSIDE_KOREA]: true,
+  [GpsRegion.UNKNOWN]: false,
+  [GpsRegion.NO_PERMISSION]: false,
 };
 ```
 
@@ -168,7 +168,7 @@ const MARKER_LABELS: Record<MapMarkerType, string> = {
 
 ```text
 피할 형태: src/common/utils/helpers.ts 의 check()
-이렇게 쓴다: src/share/services/shareExpiry.ts 의 isShareExpired()
+이렇게 쓴다: src/share/lib/shareTimeOver.ts 의 isShareTimeOver()
 ```
 
 판단 기준: 요구 문장의 명사(공유, 보호자, 경로, 장소)로 파일을 찾을 수 있는가.
