@@ -1,7 +1,6 @@
 ---
 paths:
   - "core/**/src/docs/**"
-  - "docs/API.md"
 name: kotlin-api-docs
 description: API 문서 규칙. 손으로 쓰는 API 계약 문서를 엔드포인트 변경과 함께 고치는 법과, (도입하기로 정했을 때) REST Docs 테스트의 자리·형태·스니펫 이름·index.adoc 을 다룬다. 엔드포인트를 추가·변경할 때 kotlin-controller 와 함께 사용한다. "API 문서", "RestDocs", "문서 테스트" 요청에도 사용할 것.
 ---

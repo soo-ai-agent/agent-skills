@@ -12,7 +12,7 @@ description: >-
 
 # 제 1원칙: 단순함이 최우선
 
-> 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
+> 상위 문서: [kotlin-guide](../kotlin-guide/SKILL.md) "5대 원칙" - 원칙 목록<br>
 > 함께 보는 스킬:
 >
 > - **ponytail** - 지금 필요 없는 것을 만들지 않는 규칙(YAGNI, 가장 작은 완전한 변경)

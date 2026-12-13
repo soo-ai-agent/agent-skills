@@ -12,7 +12,7 @@ description: >-
 
 # 제 2원칙: 최소 수정, 무파괴
 
-> 상위 문서: [스킬 GUIDE](../GUIDE.md) "5대 원칙" - 원칙 목록<br>
+> 상위 문서: [kotlin-guide](../kotlin-guide/SKILL.md) "5대 원칙" - 원칙 목록<br>
 > 함께 보는 스킬:
 >
 > - **kotlin-common** "검증" - 바꾼 뒤 확인할 것

@@ -39,10 +39,10 @@ spring:
 
 ## 프로파일은 둘: default 와 local
 
-| 프로파일  | 무엇을 위한 것                                                        | 파일                                                | DB                        |
-|-----------|-----------------------------------------------------------------------|-----------------------------------------------------|---------------------------|
-| (default) | 운영/CI. 모든 값을 환경변수로 받는다                                  | 각 모듈 yml                                         | 운영 PostgreSQL + PostGIS |
-| `local`   | 개발 PC. `SPRING_PROFILES_ACTIVE=local ./gradlew bootRun --no-daemon` | `core-app/src/main/resources/application-local.yml` | docker compose 의 PostGIS |
+| 프로파일  | 무엇을 위한 것                                            | 파일                                                | DB                        |
+|-----------|-----------------------------------------------------------|-----------------------------------------------------|---------------------------|
+| (default) | 운영/CI. 모든 값을 환경변수로 받는다                      | 각 모듈 yml                                         | 운영 PostgreSQL + PostGIS |
+| `local`   | 개발 PC. `SPRING_PROFILES_ACTIVE=local ./gradlew bootRun` | `core-app/src/main/resources/application-local.yml` | docker compose 의 PostGIS |
 
 `local` 이 하는 일: `.env.local`, `.env.local.properties` 를 `spring.config.import` 로 읽고, 로컬 전용 포트와 개발용 기본값을 둔다.  
 **local 만을 위한 값은 `application-local.yml` 에 둔다** - 모듈 yml 에 `on-profile: local` 절을 흩뿌리지 않는다.
