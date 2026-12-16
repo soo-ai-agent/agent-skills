@@ -70,6 +70,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react      | `layer-features-hooks-use-effect`   | `useEffect`, `useFocusEffect` 를 쓰는 때, 정리 함수, 의존성 배열              |
 | react      | `layer-features-hooks-use-memo`     | `useMemo`, `useCallback` 을 쓰는 경우와 쓰지 않는 경우                        |
 | react      | `layer-features-hooks-use-mutation` | 서버 데이터와 기기 저장을 바꾸는 훅, 진행 중 표시, 실패 알림                  |
+| react      | `layer-features-hooks-use-query`    | 조회 훅이 `useQuery` 결과를 그릴 값과 상태로 바꾸는 법                        |
 | react      | `review-react`                      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                            | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
 | react      | `ts-react`                          | 컴포넌트와 훅의 타입, 상태 위치                                               |
