@@ -68,6 +68,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react      | `layer-features-hooks`              | 도메인의 훅을 만드는 때, 이름, 돌려주는 값, 훅끼리 잇는 법                    |
 | react      | `layer-features-hooks-use-context`  | Context 를 만들기 전에 볼 것과 만들 때 지킬 것                                |
 | react      | `layer-features-hooks-use-effect`   | `useEffect`, `useFocusEffect` 를 쓰는 때, 정리 함수, 의존성 배열              |
+| react      | `layer-features-hooks-use-memo`     | `useMemo`, `useCallback` 을 쓰는 경우와 쓰지 않는 경우                        |
 | react      | `review-react`                      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                            | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
 | react      | `ts-react`                          | 컴포넌트와 훅의 타입, 상태 위치                                               |
