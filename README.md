@@ -75,6 +75,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react      | `layer-features-hooks-use-ref`      | 그리는 데 쓰지 않는 값을 `useRef` 에 두는 법                                  |
 | react      | `layer-features-hooks-use-state`    | 상태를 최소로 두는 원칙과 상태를 두는 자리                                    |
 | react      | `layer-shared-layouts`              | 공용 컴포넌트에 둘 것과 공용으로 내리는 기준                                  |
+| react      | `layer-shared-lib`                  | HTTP 모듈, 기기 저장 모듈, 환경 값, 토큰, 공용 타입                           |
 | react      | `review-react`                      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                            | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
 | react      | `ts-react`                          | 컴포넌트와 훅의 타입, 상태 위치                                               |
