@@ -65,6 +65,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react      | `layer-features-components`         | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트                |
 | react      | `layer-features-components-button`  | 버튼과 누르는 것의 역할과 이름, `onPress` 에 넘길 것                          |
 | react      | `layer-features-components-dialog`  | 확인 창과 시트의 열림 상태와 닫는 길, 알림 도구                               |
+| react      | `layer-features-hooks`              | 도메인의 훅을 만드는 때, 이름, 돌려주는 값, 훅끼리 잇는 법                    |
 | react      | `review-react`                      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                            | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
 | react      | `ts-react`                          | 컴포넌트와 훅의 타입, 상태 위치                                               |
