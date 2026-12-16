@@ -46,3 +46,5 @@
 - React Navigation 문서는 `SafeAreaView` 와 `useSafeAreaInsets` 를 함께 쓰면 깜빡일 수 있다며 `useSafeAreaInsets` 를 권합니다.
 - 이 권고는 옮겨 온 프로젝트의 화면이 둘을 함께 쓰고 있어 규칙으로 넣지 않았습니다.
 - "화면은 `useState`, `useEffect` 를 쓰지 않는다", "훅끼리 부르지 않는다", "`style` 에 객체를 적지 않는다"는 문서가 아니라 옮겨 온 프로젝트의 규칙입니다.
+- 아직 나오지 않은 다음 버전의 React Native 문서는 `TouchableOpacity` 를 deprecated 로 적고 `Pressable` 을 쓰라고 합니다.
+- React Native 0.81 문서에는 그 표시가 없어 `activeOpacity` 규칙을 그대로 두었고, 버전을 올릴 때 다시 정해야 합니다.

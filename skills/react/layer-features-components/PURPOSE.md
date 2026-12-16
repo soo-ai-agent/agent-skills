@@ -50,3 +50,5 @@
 - 이 권고는 옮겨 온 프로젝트의 테스트가 `react-test-renderer` 를 쓰고 있어 규칙으로 넣지 않았습니다.
 - React 문서는 `&&` 왼쪽을 boolean 으로 만들면 된다고 하지만, 옮겨 온 프로젝트는 삼항만 쓰므로 그 규칙을 따랐습니다.
 - "컴포넌트는 상태를 갖지 않는다", "문구는 `enums` 에 둔다", "`style` 에 객체를 적지 않는다"는 문서가 아니라 옮겨 온 프로젝트의 규칙입니다.
+- 아직 나오지 않은 다음 버전의 React Native 문서는 `TouchableOpacity` 를 deprecated 로 적고 `Pressable` 을 쓰라고 합니다.
+- React Native 0.81 문서에는 그 표시가 없어 `activeOpacity` 규칙을 그대로 두었고, 버전을 올릴 때 다시 정해야 합니다.
