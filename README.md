@@ -40,58 +40,58 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 스킬 이름은 그룹이 달라도 저장소 전체에서 겹치지 않게 짓습니다. `apply.sh` 가 여러 그룹의 스킬을 한 폴더에 링크하기
 때문입니다.
 
-| 그룹       | 스킬                              | 맡는 일                                                                       |
-|------------|-----------------------------------|-------------------------------------------------------------------------------|
-| common     | `agentic-coding`                  | 일하는 순서, 확인, 보고                                                       |
-| common     | `commit-convention`               | 커밋 메시지 형식, 커밋 단위, 커밋 전 검증                                     |
-| common     | `commit-splitting`                | 섞인 변경과 이미 만든 커밋을 역할별 커밋으로 나누기                           |
-| common     | `markdown-style`                  | Markdown 문서의 줄 길이, 줄바꿈, 목록, 표 형식                                |
-| common     | `code-reviewer`                   | 리뷰: 함수 이름과 추상화 높이, 바뀐 파일에 맞는 스킬을 지켰는지 판정          |
-| typescript | `principle-simplicity`            | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
-| typescript | `principle-minimal-change`        | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
-| typescript | `principle-change-points`         | 제 3원칙: 고칠 곳을 한 곳으로 모으기, enum 분기의 빠짐 검사                   |
-| typescript | `principle-data-flow`             | 제 4원칙: 경계 양쪽의 자료형 일치, 단일 원본과 파생값                         |
-| typescript | `ts-types`                        | 타입 선언: `unknown`, `type`/`interface`, enum, `Record`                      |
-| typescript | `ts-narrowing`                    | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                               |
-| typescript | `ts-generics`                     | 제네릭, 유틸리티 타입, 조건부 타입                                            |
-| typescript | `ts-project`                      | 타입 검사, tsconfig, 타입 파일 위치                                           |
-| react      | `code-conventions`                | 코드 스타일과 구조 관례. 다른 스킬과 어긋나면 이 스킬이 앞섭니다              |
-| react      | `frontend-fundamentals`           | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)          |
-| react      | `layer-app-main`                  | 진입 파일과 전역 provider 에 둘 것과 두지 않을 것                             |
-| react      | `layer-app-pages`                 | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것                 |
-| react      | `layer-app-root`                  | 루트 컴포넌트 `App.tsx` 에 둘 것과 다른 곳으로 보낼 것                        |
-| react      | `layer-app-router`                | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                       |
-| react      | `layer-features-api`              | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향             |
-| react      | `layer-features-components`       | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트                |
-| react      | `review-react`                    | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
-| react      | `ts-api`                          | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
-| react      | `ts-react`                        | 컴포넌트와 훅의 타입, 상태 위치                                               |
-| kotlin     | `kotlin-guide`                    | 읽는 순서, 전제하는 모듈 구조, 5대 원칙 목록, 심각도 정의                     |
-| kotlin     | `kotlin-principle-simplicity`     | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
-| kotlin     | `kotlin-principle-minimal-change` | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
-| kotlin     | `kotlin-principle-change-points`  | 제 3원칙: 고칠 곳을 한 곳으로 모으기, `else` 없는 `when`                      |
-| kotlin     | `kotlin-principle-data-flow`      | 제 4원칙: 경계 양쪽의 자료형 일치, 단일 원본과 파생값                         |
-| kotlin     | `kotlin-principle-data-control`   | 제 5원칙: `val` 만 가진 DTO, 세터 대신 도메인 메서드                          |
-| kotlin     | `kotlin-common`                   | 모든 계층 공통: 자료형, 불변성, 조건문 풀어쓰기, 이름, 예외, 주석, 검증       |
-| kotlin     | `kotlin-abstraction`              | 이름 짓기와 추상화 높이                                                       |
-| kotlin     | `kotlin-style`                    | 조건, 분기, 반복의 Kotlin 문법: sealed, `when`, null 좁히기                   |
-| kotlin     | `kotlin-module-layout`            | 새 파일을 둘 모듈과 패키지, 의존 방향, 도메인 경계                            |
-| kotlin     | `kotlin-entity`                   | JPA 엔티티: `protected set` 과 행위 메서드, 애그리게이트                      |
-| kotlin     | `kotlin-migration`                | Flyway 마이그레이션: 파일 이름과 자리, PostGIS, 무중단 배포 순서              |
-| kotlin     | `kotlin-repository`               | Store 인터페이스, 공간 쿼리, 페이징, N+1, 대량 적재                           |
-| kotlin     | `kotlin-domain-service`           | 재사용 단위(`Finder`, `Appender`, `Calculator`), 저장 모델과 도메인 모델 변환 |
-| kotlin     | `kotlin-application-service`      | 유스케이스 조립, `@Transactional` 경계                                        |
-| kotlin     | `kotlin-dto`                      | 요청/응답 DTO 의 이름 규약, 검증 애너테이션                                   |
-| kotlin     | `kotlin-controller`               | `@RestController`: 요청 변환, 인증 정보 추출, REST 경로 규약                  |
-| kotlin     | `kotlin-error`                    | `ApiException`, `ProblemDetail`, 상태코드와 로그 레벨 기준                    |
-| kotlin     | `kotlin-auth`                     | 인증과 인가: 소유자 스코프, 401/403/404 구분                                  |
-| kotlin     | `kotlin-client`                   | 외부 API 연동: 실응답 확인, `clients/client-*`, 타임아웃, 폴백                |
-| kotlin     | `kotlin-config`                   | 설정과 비밀값: 모듈별 yml, 프로파일, 환경변수 주입                            |
-| kotlin     | `kotlin-logging`                  | 로그 레벨 기준, `{}` 치환, 넣으면 안 되는 것                                  |
-| kotlin     | `kotlin-api-docs`                 | API 계약 문서, (도입 시) REST Docs                                            |
-| kotlin     | `kotlin-test`                     | 유닛 테스트: 한 메서드 한 기능, mockito-kotlin 범위, `context` 태그           |
-| kotlin     | `kotlin-minimal-tests`            | 테스트를 쓸지 말지, 몇 개 쓸지, 가짜를 언제 쓸지                              |
-| kotlin     | `oop-responsibility-design`       | 판단과 계산을 어느 객체에 둘지: 책임 주도 설계, GRASP                         |
+| 그룹       | 스킬                               | 맡는 일                                                                       |
+|------------|------------------------------------|-------------------------------------------------------------------------------|
+| common     | `agentic-coding`                   | 일하는 순서, 확인, 보고                                                       |
+| common     | `commit-convention`                | 커밋 메시지 형식, 커밋 단위, 커밋 전 검증                                     |
+| common     | `commit-splitting`                 | 섞인 변경과 이미 만든 커밋을 역할별 커밋으로 나누기                           |
+| common     | `markdown-style`                   | Markdown 문서의 줄 길이, 줄바꿈, 목록, 표 형식                                |
+| common     | `code-reviewer`                    | 리뷰: 함수 이름과 추상화 높이, 바뀐 파일에 맞는 스킬을 지켰는지 판정          |
+| typescript | `principle-simplicity`             | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
+| typescript | `principle-minimal-change`         | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
+| typescript | `principle-change-points`          | 제 3원칙: 고칠 곳을 한 곳으로 모으기, enum 분기의 빠짐 검사                   |
+| typescript | `principle-data-flow`              | 제 4원칙: 경계 양쪽의 자료형 일치, 단일 원본과 파생값                         |
+| typescript | `ts-types`                         | 타입 선언: `unknown`, `type`/`interface`, enum, `Record`                      |
+| typescript | `ts-narrowing`                     | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                               |
+| typescript | `ts-generics`                      | 제네릭, 유틸리티 타입, 조건부 타입                                            |
+| typescript | `ts-project`                       | 타입 검사, tsconfig, 타입 파일 위치                                           |
+| react      | `code-conventions`                 | 코드 스타일과 구조 관례. 다른 스킬과 어긋나면 이 스킬이 앞섭니다              |
+| react      | `frontend-fundamentals`            | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)          |
+| react      | `layer-app-main`                   | 진입 파일과 전역 provider 에 둘 것과 두지 않을 것                             |
+| react      | `layer-app-pages`                  | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것                 |
+| react      | `layer-app-root`                   | 루트 컴포넌트 `App.tsx` 에 둘 것과 다른 곳으로 보낼 것                        |
+| react      | `layer-app-router`                 | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                       |
+| react      | `layer-features-api`               | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향             |
+| react      | `layer-features-components`        | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트                |
+| react      | `review-react`                     | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
+| react      | `ts-api`                           | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
+| react      | `ts-react`                         | 컴포넌트와 훅의 타입, 상태 위치                                               |
+| kotlin     | `kotlin-guide`                     | 읽는 순서, 전제하는 모듈 구조, 5대 원칙 목록, 심각도 정의                     |
+| kotlin     | `kotlin-principle-simplicity`      | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
+| kotlin     | `kotlin-principle-minimal-change`  | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
+| kotlin     | `kotlin-principle-change-points`   | 제 3원칙: 고칠 곳을 한 곳으로 모으기, `else` 없는 `when`                      |
+| kotlin     | `kotlin-principle-data-flow`       | 제 4원칙: 경계 양쪽의 자료형 일치, 단일 원본과 파생값                         |
+| kotlin     | `kotlin-principle-data-control`    | 제 5원칙: `val` 만 가진 DTO, 세터 대신 도메인 메서드                          |
+| kotlin     | `kotlin-common`                    | 모든 계층 공통: 자료형, 불변성, 조건문 풀어쓰기, 이름, 예외, 주석, 검증       |
+| kotlin     | `kotlin-abstraction`               | 이름 짓기와 추상화 높이                                                       |
+| kotlin     | `kotlin-style`                     | 조건, 분기, 반복의 Kotlin 문법: sealed, `when`, null 좁히기                   |
+| kotlin     | `kotlin-module-layout`             | 새 파일을 둘 모듈과 패키지, 의존 방향, 도메인 경계                            |
+| kotlin     | `kotlin-entity`                    | JPA 엔티티: `protected set` 과 행위 메서드, 애그리게이트                      |
+| kotlin     | `kotlin-migration`                 | Flyway 마이그레이션: 파일 이름과 자리, PostGIS, 무중단 배포 순서              |
+| kotlin     | `kotlin-repository`                | Store 인터페이스, 공간 쿼리, 페이징, N+1, 대량 적재                           |
+| kotlin     | `kotlin-domain-service`            | 재사용 단위(`Finder`, `Appender`, `Calculator`), 저장 모델과 도메인 모델 변환 |
+| kotlin     | `kotlin-application-service`       | 유스케이스 조립, `@Transactional` 경계                                        |
+| kotlin     | `kotlin-dto`                       | 요청/응답 DTO 의 이름 규약, 검증 애너테이션                                   |
+| kotlin     | `kotlin-controller`                | `@RestController`: 요청 변환, 인증 정보 추출, REST 경로 규약                  |
+| kotlin     | `kotlin-error`                     | `ApiException`, `ProblemDetail`, 상태코드와 로그 레벨 기준                    |
+| kotlin     | `kotlin-auth`                      | 인증과 인가: 소유자 스코프, 401/403/404 구분                                  |
+| kotlin     | `kotlin-client`                    | 외부 API 연동: 실응답 확인, `clients/client-*`, 타임아웃, 폴백                |
+| kotlin     | `kotlin-config`                    | 설정과 비밀값: 모듈별 yml, 프로파일, 환경변수 주입                            |
+| kotlin     | `kotlin-logging`                   | 로그 레벨 기준, `{}` 치환, 넣으면 안 되는 것                                  |
+| kotlin     | `kotlin-api-docs`                  | API 계약 문서, (도입 시) REST Docs                                            |
+| kotlin     | `kotlin-test`                      | 유닛 테스트: 한 메서드 한 기능, mockito-kotlin 범위, `context` 태그           |
+| kotlin     | `kotlin-minimal-tests`             | 테스트를 쓸지 말지, 몇 개 쓸지, 가짜를 언제 쓸지                              |
+| kotlin     | `oop-responsibility-design`        | 판단과 계산을 어느 객체에 둘지: 책임 주도 설계, GRASP                         |
 
 ## 외부 스킬
 
