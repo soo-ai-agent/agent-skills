@@ -73,6 +73,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react      | `layer-features-hooks-use-query`    | 조회 훅이 `useQuery` 결과를 그릴 값과 상태로 바꾸는 법                        |
 | react      | `layer-features-hooks-use-reducer`  | 여러 사건이 한 상태를 바꿀 때 다음 상태를 만드는 순수 함수                    |
 | react      | `layer-features-hooks-use-ref`      | 그리는 데 쓰지 않는 값을 `useRef` 에 두는 법                                  |
+| react      | `layer-features-hooks-use-state`    | 상태를 최소로 두는 원칙과 상태를 두는 자리                                    |
 | react      | `review-react`                      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                            | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
 | react      | `ts-react`                          | 컴포넌트와 훅의 타입, 상태 위치                                               |
