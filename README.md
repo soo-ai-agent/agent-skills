@@ -63,6 +63,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react      | `layer-app-router`                 | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                       |
 | react      | `layer-features-api`               | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향             |
 | react      | `layer-features-components`        | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트                |
+| react      | `layer-features-components-button` | 버튼과 누르는 것의 역할과 이름, `onPress` 에 넘길 것                          |
 | react      | `review-react`                     | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react      | `ts-api`                           | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
 | react      | `ts-react`                         | 컴포넌트와 훅의 타입, 상태 위치                                               |
