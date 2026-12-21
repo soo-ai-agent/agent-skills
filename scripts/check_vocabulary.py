@@ -154,6 +154,14 @@ def check(root: Path) -> list:
             f"skills/{group}: 그룹 이름이 용어가 아니고 applies-to 도 없는 스킬이 있어요({', '.join(skills)}). "
             f"{vocabulary_name} 에 {group} 용어를 더하거나 각 스킬에 applies-to 를 적어요"
         )
+
+    # (6) evals/<스킬> 이 없는 스킬을 가리키거나 사례(<사례>/prompt.md)가 없음
+    skill_names = {path.parent.name for path in root.glob("skills/*/*/SKILL.md")}
+    for cases_dir in sorted(path for path in (root / "evals").glob("*") if path.is_dir()):
+        if cases_dir.name not in skill_names:
+            errors.append(f"evals/{cases_dir.name}: 같은 이름의 스킬(skills/<그룹>/{cases_dir.name})이 없어요")
+        elif not any(cases_dir.glob("*/prompt.md")):
+            errors.append(f"evals/{cases_dir.name}: 사례가 없어요. <사례>/prompt.md 를 두세요")
     return errors
 
 
@@ -229,6 +237,18 @@ def self_test() -> None:
     assert has(errors, "terms 가 용어 id 를 키로"), errors
     # 자기 id 를 alias 로 적은 건 겹침이 아니에요(대시보드와 같아요)
     assert run(with_terms(backend={"label": "백엔드", "aliases": ["backend"]}), good_skills) == []
+
+    def run_with_evals(evals: dict) -> list:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp), base_vocabulary, good_skills)
+            for path in evals:
+                (root / "evals" / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / "evals" / path).write_text("요청\n", encoding="utf-8")
+            return check(root)
+
+    assert run_with_evals({"a/case/prompt.md": ""}) == []
+    assert has(run_with_evals({"z/case/prompt.md": ""}), "evals/z: 같은 이름의 스킬"), "없는 스킬의 사례를 못 잡아요"
+    assert has(run_with_evals({"a/case/graders/x.md": ""}), "evals/a: 사례가 없어요"), "빈 사례 폴더를 못 잡아요"
 
     print("자가 점검을 통과했어요")
 
