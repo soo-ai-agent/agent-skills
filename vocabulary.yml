@@ -1,0 +1,84 @@
+# 스킬 용어집
+#
+# 스킬이 어떤 프로젝트에 맞는지 적을 때 쓰는 용어 목록이에요.
+# 스킬의 SKILL.md 앞머리 `applies-to` 에는 여기 있는 용어 id 만 적어요.
+# `applies-to` 가 없으면 그 스킬의 그룹 폴더 이름을 용어 id 로 봐요.
+#
+# 용어를 더하거나 고칠 때는 이 파일을 고치는 PR 을 내요.
+# PR 검사(scripts/check_vocabulary.py)가 없는 상위 용어, 순환, 겹치는 다른 이름,
+# 용어집에 없는 applies-to 값을 잡아요.
+#
+# 키
+#   label        화면에 보이는 이름(필수)
+#   description  한 줄 설명
+#   is-a         상위 용어 id 목록. 순환하면 안 돼요
+#   aliases      다른 이름 목록. 다른 용어의 id 나 다른 이름과 겹치면 안 돼요
+#   always       true 면 모든 프로젝트에 붙어요
+#   detect       프로젝트에서 이 용어를 알아보는 법. 없으면 사람이 골라요
+#     files      이 이름의 파일이 어느 폴더에든 있어요
+#     deps       package.json 의존성 이름과 같거나 build.gradle(.kts), pom.xml 글에 들어 있어요
+#     ext        이 확장자의 파일이 있어요
+#     채운 키끼리는 모두 맞아야 하고, 목록 안에서는 하나만 맞아도 돼요
+
+version: 1
+terms:
+  common:
+    label: 공통
+    description: 언어와 프레임워크에 상관없이 모든 프로젝트에 붙는 스킬
+    always: true
+  backend:
+    label: 백엔드
+    description: 서버 애플리케이션
+  frontend:
+    label: 프론트엔드
+    description: 웹 화면
+  mobile:
+    label: 모바일
+    description: 휴대폰 앱
+  kotlin:
+    label: Kotlin
+    detect:
+      ext: [.kt]
+  java:
+    label: Java
+    detect:
+      ext: [.java]
+  typescript:
+    label: TypeScript
+    detect:
+      files: [tsconfig.json]
+  spring:
+    label: Spring
+    description: Spring Boot 애플리케이션
+    is-a: [backend]
+    detect:
+      deps: [org.springframework.boot]
+  kotlin-spring:
+    label: Kotlin Spring
+    description: Kotlin 으로 쓴 Spring Boot 백엔드
+    is-a: [spring, kotlin]
+    detect:
+      deps: [org.springframework.boot]
+      ext: [.kt]
+  java-spring:
+    label: Java Spring
+    description: Java 로 쓴 Spring Boot 백엔드
+    is-a: [spring, java]
+    detect:
+      deps: [org.springframework.boot]
+      ext: [.java]
+  react:
+    label: React
+    is-a: [frontend]
+    detect:
+      deps: [react]
+  react-native:
+    label: React Native
+    description: React Native(Expo) 앱
+    is-a: [mobile, react]
+    aliases: [rn, expo]
+    detect:
+      deps: [react-native, expo]
+  docs:
+    label: 문서 작성
+    description: 기획서, 보고서, 설계 문서 같은 글쓰기

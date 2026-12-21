@@ -3,6 +3,7 @@ paths:
   - "storage/**"
 name: kotlin-repository
 description: 저장소 접근 작성과 리뷰 규칙. storage/db-core·redis-core 의 Store 인터페이스(질의형 메서드·불변 저장 모델)와 그 뒤의 PostGIS 구현(JpaRepository 네이티브 @Query·JPQL), JpaRepository 쿼리 메서드 이름, 페이징, N+1, 대량 적재(시퀀스 키 JPA 배치, 조각 교체)를 다룰 때 사용한다. "조회 쿼리 추가", "공간 쿼리", "반경 조회", "CSV 적재", "쿼리가 느리다", "N+1" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # Repository / Store

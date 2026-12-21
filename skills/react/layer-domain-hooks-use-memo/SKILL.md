@@ -5,6 +5,7 @@ description: >-
   둘을 성능 최적화로만 쓰는 기준(느린 계산, 다른 훅의 의존성, `useFocusEffect` 에 넘길 함수, `memo` 자식)을 정한다.
   `useMemo`, `useCallback` 을 쓰거나 고치거나 리뷰할 때 사용한다.
   "useMemo 써야 하나", "useCallback", "메모이제이션", "렌더마다 새 객체" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # `useMemo`, `useCallback`

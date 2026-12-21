@@ -5,6 +5,7 @@ description: >-
   Context 를 만들기 전에 볼 것(props, 훅의 인자), Provider `value` 를 렌더마다 새로 만들지 않는 법, 값마다 좁은 Context 로 나누는 법을 정한다.
   Context 를 만들거나 고치거나 리뷰할 때 사용한다.
   "Context 써도 되나", "Provider", "Context 리렌더", "전역 상태", "props 를 너무 많이 넘긴다" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # `useContext`

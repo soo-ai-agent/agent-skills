@@ -4,6 +4,7 @@ paths:
   - "**/config/**"
 name: kotlin-config
 description: 설정과 비밀값 규칙. 모듈별 yml 파일의 소유와 core-app application.yml 의 spring.config.import, 프로파일(default + local, application-local.yml), 비밀값을 코드·저장소에 두지 않고 환경변수·.env.local 로 주입하는 법, 로컬 PostGIS(docker compose)와 datasource 설정, @ConfigurationProperties 로 타입 있게 읽는 법을 다룬다. 설정값·접속 정보·외부 주소를 추가할 때 사용한다. "설정 추가", "환경별로 다르게", "API 키", "DB 접속" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # 설정과 비밀값

@@ -4,6 +4,7 @@ paths:
   - "core/**/domain/*/service/**"
 name: kotlin-domain-service
 description: 도메인 서비스 작성과 리뷰 규칙. domain/service/ 의 Finder·Appender·Updater·Remover·Sender 와 Calculator·Policy 처럼 애플리케이션 서비스가 조립할 재사용 단위, 저장 모델·엔티티와 도메인 모델 변환, storage·clients 의 실패를 ApiException 으로 바꾸는 자리를 다룰 때 사용한다. 유스케이스 흐름과 트랜잭션 경계는 kotlin-application-service 가 다룬다. "조회 로직 분리", "재사용 컴포넌트", "업무 규칙을 어디에" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # Domain Service

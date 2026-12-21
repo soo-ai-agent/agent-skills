@@ -5,6 +5,7 @@ description: >-
   조회 훅 하나가 `useQuery` 를 부르고 결과를 그릴 값과 상태 enum 으로 바꿔 돌려주는 법, queryKey, 조회를 끄는 법, 취소를 정한다.
   조회 훅을 쓰거나 고치거나 리뷰할 때 사용한다.
   "조회 훅", "조회 상태", "isLoading 어디서", "queryKey", "검색어가 바뀌면 다시 조회" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # `useQuery`

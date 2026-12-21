@@ -3,6 +3,7 @@ paths:
   - "support/logging/**"
 name: kotlin-logging
 description: 로그 규칙. 로거 선언, 레벨 고르는 기준, 파라미터 치환({})으로 남기기, traceId(support:logging 의 MDC)로 요청 하나를 잇는 법, 로그에 넣으면 안 되는 것, 어디서 남기고 어디서 남기지 않는지, 앱이 알림을 보내지 않는 대신 서버의 로그 감시가 잡도록 남겨야 하는 것(미처리 실패의 ERROR, 5xx 요청 줄)을 다룬다. 실패 처리나 외부 연동을 만들 때 kotlin-error 와 함께 사용한다. "로그 추가", "무슨 일이 있었는지 남기기" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # 로그와 모니터링

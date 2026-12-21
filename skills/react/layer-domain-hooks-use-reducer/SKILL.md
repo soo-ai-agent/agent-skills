@@ -5,6 +5,7 @@ description: >-
   다음 상태를 만드는 규칙을 순수 함수에 모으고 갱신 함수로 부르는 법, `useReducer` 를 들이는 기준을 정한다.
   상태를 바꾸는 규칙을 쓰거나 고치거나 리뷰할 때 사용한다.
   "useReducer", "리듀서", "상태 전이", "다음 상태", "핸들러마다 같은 갱신" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # `useReducer`

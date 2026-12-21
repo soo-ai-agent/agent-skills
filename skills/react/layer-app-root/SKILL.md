@@ -6,6 +6,7 @@ description: >-
   앱에서 가장 바깥에 그려지는 이 파일에 무엇을 두고, 무엇을 `src/app`, 진입 파일, 앱 설정으로 보내는지 정한다.
   "App.tsx 고쳐도 되나", "provider 추가", "NavigationContainer 어디에", "SafeAreaProvider", "StatusBar",
   "전역 상태", "앱 시작할 때 실행", "스플래시", "앱 이름", "아이콘", "registerRootComponent" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # 앱 루트 컴포넌트

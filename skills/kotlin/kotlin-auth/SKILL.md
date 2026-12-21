@@ -4,6 +4,7 @@ paths:
   - "core/**/api/controller/**"
 name: kotlin-auth
 description: 인증과 인가 규칙. core-auth 의 SecurityConfig(관리자 체인 /api/admin/** + 공개 체인), 관리자 JWT, 인증 정보를 컨트롤러에서만 꺼내 도메인에 값으로 넘기는 법, 소유자 스코프를 쿼리 조건으로 거는 법, 401·403·404 구분과 존재 여부 유출 방지, 비밀번호 해시, 토큰 취급을 다룬다. 로그인·권한·내 데이터만 보이는 기능을 만들 때 사용한다. "로그인", "권한", "관리자 API", "내 것만 조회" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # 인증과 인가

@@ -5,6 +5,7 @@ description: >-
   진입 파일(`index.ts`), `src/app` 의 provider 묶음, provider 설정 파일이 무엇을 하고 무엇을 두지 않는지 정한다.
   앱 시작, 전역 등록, 전역 provider, Context, 기기에 남기는 앱 설정, 글꼴, StrictMode 를 쓰거나 고치거나 리뷰할 때 사용한다.
   "provider 추가", "전역 설정", "앱 켤 때 한 번", "백그라운드 작업 등록", "QueryClient", "StrictMode" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # 앱 진입

@@ -3,6 +3,7 @@ paths:
   - "core/**/application/**"
 name: kotlin-application-service
 description: 애플리케이션 서비스 작성과 리뷰 규칙. application/service 의 XxxService 클래스, 유스케이스 오케스트레이션, 유스케이스 입력(Command), @Transactional 트랜잭션 경계, 도메인 서비스 조합, 도메인 모델 반환, 도메인 간 이벤트(발행기·리스너)를 다룰 때 사용한다. 조회·저장·판단 같은 재사용 단위는 kotlin-domain-service 가 다룬다. "유스케이스 추가", "서비스 추가", "트랜잭션 경계" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # Application Service

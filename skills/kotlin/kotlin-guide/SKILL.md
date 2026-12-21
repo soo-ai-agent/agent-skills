@@ -6,6 +6,7 @@ description: >-
   Kotlin + Spring 백엔드 스킬 묶음(kotlin-*)을 읽는 법. 스킬들이 전제하는 모듈 구조, 5대 원칙, 항상 읽는 스킬,
   기능 하나를 만들 때 읽는 순서, 상황별 스킬, 적발 신호의 심각도 정의(Critical, Important, Code Smell)를 담는다.
   Kotlin 백엔드 코드를 쓰거나 리뷰하기 전에 어떤 스킬을 읽을지 고를 때와 심각도의 뜻을 확인할 때 사용한다.
+applies-to: [kotlin-spring]
 ---
 
 # 백엔드 코딩 규칙 스킬

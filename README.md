@@ -17,7 +17,9 @@ wiki/
 skills/
   <그룹>/<이름>/SKILL.md    에이전트가 실제로 읽는 스킬
   <그룹>/<이름>/PURPOSE.md  이 스킬이 어떤 위키 패턴이나 출처에서 나왔는지
+vocabulary.yml       스킬이 맞는 프로젝트를 적는 용어집
 apply.sh             그룹의 스킬을 프로젝트의 .claude/skills 에 링크하는 스크립트
+scripts/             용어집 검사 스크립트
 prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리뷰용 프롬프트
 ```
 
@@ -142,6 +144,77 @@ git submodule update --init
 ```bash
 git submodule update --remote .claude/agent-skills
 ```
+
+## 용어집
+
+`vocabulary.yml` 은 스킬이 어떤 프로젝트에 맞는지 적을 때 쓰는 용어 목록입니다.
+여러 사람과 팀이 같은 낱말로 스킬을 분류하도록, 스킬은 적용 대상을 이 파일의 용어로만 적습니다.
+대시보드는 이 파일과 스킬로 분류 그래프를 그리고, 작업 저장소에 맞는 그룹을 추천합니다.
+
+### 형식
+
+```yaml
+version: 1
+terms:
+  kotlin-spring:                        # 소문자, 숫자, - 만 씁니다
+    label: Kotlin Spring                # 화면 이름(필수)
+    description: Kotlin 으로 쓴 Spring Boot 백엔드
+    is-a: [spring, kotlin]              # 상위 용어. 순환하면 안 됩니다
+    aliases: []                         # 다른 이름. 다른 용어의 id 나 다른 이름과 겹치면 안 됩니다
+    detect:                             # 없으면 사람이 고르는 용어입니다
+      deps: [org.springframework.boot]  # package.json 의존성 이름, build.gradle(.kts)/pom.xml 글
+      ext: [.kt]                        # 이 확장자 파일이 있음
+```
+
+- `detect` 에는 `files`(이 이름의 파일이 어느 폴더에든 있음), `deps`, `ext` 를 씁니다.
+  채운 키끼리는 모두 맞아야 하고, 목록 안에서는 하나만 맞아도 됩니다.
+- `always: true` 인 용어(`common`)는 모든 프로젝트에 붙습니다.
+
+스킬은 `SKILL.md` 앞머리에 `applies-to` 를 적습니다.
+
+```yaml
+applies-to: [kotlin-spring]
+```
+
+`applies-to` 가 없으면 그룹 폴더 이름을 용어로 봅니다.
+예를 들어 `skills/kotlin/kotlin-style` 은 `kotlin` 용어에 맞는 스킬입니다.
+
+### 판정 규칙
+
+1. 프로젝트에서 `detect` 가 맞은 용어와 `always` 용어를 모읍니다.
+2. 모은 용어의 상위 용어(`is-a`)를 끝까지 따라가 더합니다. 이것이 프로젝트 용어입니다.
+3. 스킬의 `applies-to` 중 하나라도 프로젝트 용어에 있으면 그 스킬을 추천합니다.
+4. 추천한 스킬이 든 그룹을 프로젝트에 적용합니다(`apply.sh` 는 그룹 단위로 링크합니다).
+
+예를 들어 Kotlin Spring 프로젝트는 `kotlin-spring`, `spring`, `kotlin`, `backend`, `common` 이 프로젝트 용어가
+되어 `kotlin` 그룹과 `common` 그룹을 받습니다.
+
+### 용어를 더하는 법
+
+1. `vocabulary.yml` 에 용어를 더하는 PR 을 냅니다. 이미 있는 용어와 뜻이 겹치면 새 용어 대신 `aliases` 에 더합니다.
+2. 새 그룹 폴더를 만들 때는 그룹 이름을 용어로 더하거나, 그룹의 모든 스킬에 `applies-to` 를 적습니다.
+3. `applies-to` 에는 본 이름(용어 id)만 적습니다. 다른 이름을 적으면 검사가 본 이름을 알려 줍니다.
+
+### 검사 돌리는 법
+
+PR 과 `main` 푸시마다 `.github/workflows/check-vocabulary.yml` 이 검사합니다. 로컬에서는 아래처럼 돌립니다.
+
+```bash
+pip install pyyaml
+python3 scripts/check_vocabulary.py
+python3 scripts/check_vocabulary.py --self-test
+```
+
+검사는 아래 경우를 오류로 알리고 종료 코드 1 로 끝납니다.
+
+- 용어집이나 앞머리의 모양이 틀림(용어 id 형식, `label` 없음, 목록이 아닌 `is-a`·`aliases`·`applies-to` 등)
+- `is-a` 가 없는 용어를 가리킴
+- `is-a` 가 순환함
+- 다른 이름이 다른 용어의 id 나 다른 이름과 겹침
+- 스킬의 `applies-to` 에 용어집에 없는 값이 있음
+- 그룹 이름이 용어가 아닌데 `applies-to` 가 없는 스킬이 있음
+
+`--self-test` 는 임시 폴더에 가짜 저장소를 만들어 검사가 규칙마다 오류를 잡는지 확인합니다.
 
 ## 스킬을 고치는 순서
 

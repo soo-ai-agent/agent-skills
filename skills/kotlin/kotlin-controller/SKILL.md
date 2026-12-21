@@ -3,6 +3,7 @@ paths:
   - "core/**/api/controller/**"
 name: kotlin-controller
 description: 컨트롤러 작성과 리뷰 규칙. core-<도메인> 의 api/controller 패키지, @RestController, 요청 DTO → 유스케이스 입력(Command) 변환, 인증 정보 추출, 애플리케이션 서비스 위임, 도메인 모델 → 응답 DTO 변환, HTTP 번역(동사·상태코드), REST 경로 규약을 다룰 때 사용한다. "엔드포인트 추가", "API 만들어줘" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # Controller

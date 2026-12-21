@@ -4,6 +4,7 @@ paths:
   - "**/src/testFixtures/**"
 name: kotlin-test
 description: 유닛 테스트 작성과 리뷰 규칙. 테스트 메서드 하나가 기능 하나만 검증하도록 쪼개는 법, mockito-kotlin 스텁 범위, 레이어별 테스트 대상, context 태그(스프링 컨텍스트·PostGIS)와 unitTest 태스크를 다룰 때 사용한다. 요구사항을 구현할 때는 항상 함께 사용해 테스트를 같이 작성한다. "테스트 추가", "테스트 짜줘", "커버리지" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # 유닛 테스트

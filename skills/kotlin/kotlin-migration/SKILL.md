@@ -4,6 +4,7 @@ paths:
   - "storage/*/build.gradle.kts"
 name: kotlin-migration
 description: DB 스키마 변경 규칙(PostgreSQL 16 + PostGIS, Flyway). 마이그레이션 파일의 자리(테이블을 소유한 storage 모듈)와 이름(V<YYYYMMDDHHmm>__), PostGIS 확장·geometry 컬럼·GIST 인덱스, 이미 적용된 파일을 고치지 않는 규칙, 무중단 배포를 위한 컬럼 추가·삭제 순서를 다룬다. 테이블·컬럼을 추가·변경·삭제할 때 kotlin-entity·kotlin-repository 와 항상 함께 사용한다. "테이블 추가", "컬럼 추가", "스키마 변경", "마이그레이션", "PostGIS" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # DB 마이그레이션 (PostgreSQL + PostGIS, Flyway)

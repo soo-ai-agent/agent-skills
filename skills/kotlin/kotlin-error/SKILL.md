@@ -4,6 +4,7 @@ paths:
   - "core/core-common/**"
 name: kotlin-error
 description: 실패를 표현하는 규칙. 예외가 실패 종류(ErrorKind)·code·title·detail 만 갖고 HTTP 를 모르는 ApiException 베이스(core-common), HTTP 번역(상태코드·ProblemDetail + code)을 컨트롤러 계층의 ApiControllerAdvice 가 맡는 방식, 예외를 던지는 도메인이 소유하는 규칙, 새 실패 유형을 추가하는 순서, 실패 종류·상태코드·로그 레벨 고르는 기준, storage·clients 실패를 core 에서 번역하기, 응답 메시지에 담아도 되는 것을 다룬다. 기능에 실패 분기를 만들 때 kotlin-application-service 와 함께 사용한다. "예외 처리", "에러 응답", "404 를 주고 싶다" 요청에도 사용할 것.
+applies-to: [kotlin-spring]
 ---
 
 # 에러 설계

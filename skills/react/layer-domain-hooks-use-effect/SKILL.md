@@ -5,6 +5,7 @@ description: >-
   React 밖(구독, 타이머, 기기 기능, WebView)과 맞출 때만 쓰는 기준, 화면이 보이는 동안만 도는 효과, 정리 함수와 의존성 배열을 정한다.
   `useEffect`, `useFocusEffect` 를 쓰거나 고치거나 리뷰할 때 사용한다.
   "useEffect 써도 되나", "의존성 배열", "effect 정리", "화면에 돌아오면 다시", "뒤로 가기 가로채기" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # `useEffect`

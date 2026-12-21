@@ -4,6 +4,7 @@ description: >-
   React Native(React Navigation) 앱의 화면 스택 파일(`src/app/Router.tsx`)과 param list 타입의 작성 규칙.
   본 화면을 네이티브 스택에 등록하고, 화면 이름과 화면이 받는 params 를 타입 한 곳에 적는 일을 쓰거나 고치거나 리뷰할 때 사용한다.
   "화면 추가", "화면 등록", "Stack.Screen", "params 넘기기", "화면 이동", "뒤로 가기", "처음 화면" 요청에도 사용한다.
+applies-to: [react-native]
 ---
 
 # 화면 스택
