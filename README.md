@@ -60,30 +60,30 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | typescript   | `ts-narrowing`                    | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                               |
 | typescript   | `ts-generics`                     | 제네릭, 유틸리티 타입, 조건부 타입                                            |
 | typescript   | `ts-project`                      | 타입 검사, tsconfig, 타입 파일 위치                                           |
-| react        | `code-conventions`                | 코드 스타일과 구조 관례. 다른 스킬과 어긋나면 이 스킬이 앞섭니다              |
 | react        | `frontend-fundamentals`           | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)          |
-| react        | `layer-app-main`                  | 진입 파일과 전역 provider 에 둘 것과 두지 않을 것                             |
-| react        | `layer-app-root`                  | 루트 컴포넌트 `App.tsx` 에 둘 것과 다른 곳으로 보낼 것                        |
-| react        | `layer-app-router`                | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                       |
-| react        | `layer-common-components`         | 공용 컴포넌트에 둘 것과 공용으로 내리는 기준                                  |
-| react        | `layer-common-lib`                | HTTP 모듈, 기기 저장 모듈, 환경 값, 토큰, 공용 타입                           |
-| react        | `layer-domain-api`                | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향             |
-| react        | `layer-domain-components`         | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트                |
-| react        | `layer-domain-components-button`  | 버튼과 누르는 것의 역할과 이름, `onPress` 에 넘길 것                          |
-| react        | `layer-domain-components-dialog`  | 확인 창과 시트의 열림 상태와 닫는 길, 알림 도구                               |
-| react        | `layer-domain-hooks`              | 도메인의 훅을 만드는 때, 이름, 돌려주는 값, 훅끼리 잇는 법                    |
-| react        | `layer-domain-hooks-use-context`  | Context 를 만들기 전에 볼 것과 만들 때 지킬 것                                |
-| react        | `layer-domain-hooks-use-effect`   | `useEffect`, `useFocusEffect` 를 쓰는 때, 정리 함수, 의존성 배열              |
-| react        | `layer-domain-hooks-use-memo`     | `useMemo`, `useCallback` 을 쓰는 경우와 쓰지 않는 경우                        |
-| react        | `layer-domain-hooks-use-mutation` | 서버 데이터와 기기 저장을 바꾸는 훅, 진행 중 표시, 실패 알림                  |
-| react        | `layer-domain-hooks-use-query`    | 조회 훅이 `useQuery` 결과를 그릴 값과 상태로 바꾸는 법                        |
-| react        | `layer-domain-hooks-use-reducer`  | 여러 사건이 한 상태를 바꿀 때 다음 상태를 만드는 순수 함수                    |
-| react        | `layer-domain-hooks-use-ref`      | 그리는 데 쓰지 않는 값을 `useRef` 에 두는 법                                  |
-| react        | `layer-domain-hooks-use-state`    | 상태를 최소로 두는 원칙과 상태를 두는 자리                                    |
-| react        | `layer-domain-screens`            | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것                 |
 | react        | `review-react`                    | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                             |
 | react        | `ts-api`                          | 서버 통신: 요청/응답 타입, DTO, 오류 클래스                                   |
-| react        | `ts-react`                        | 컴포넌트와 훅의 타입, 상태 위치                                               |
+| react-native | `code-conventions`                | 코드 스타일과 구조 관례. 다른 스킬과 어긋나면 이 스킬이 앞섭니다              |
+| react-native | `layer-app-main`                  | 진입 파일과 전역 provider 에 둘 것과 두지 않을 것                             |
+| react-native | `layer-app-root`                  | 루트 컴포넌트 `App.tsx` 에 둘 것과 다른 곳으로 보낼 것                        |
+| react-native | `layer-app-router`                | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                       |
+| react-native | `layer-common-components`         | 공용 컴포넌트에 둘 것과 공용으로 내리는 기준                                  |
+| react-native | `layer-common-lib`                | HTTP 모듈, 기기 저장 모듈, 환경 값, 토큰, 공용 타입                           |
+| react-native | `layer-domain-api`                | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향             |
+| react-native | `layer-domain-components`         | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트                |
+| react-native | `layer-domain-components-button`  | 버튼과 누르는 것의 역할과 이름, `onPress` 에 넘길 것                          |
+| react-native | `layer-domain-components-dialog`  | 확인 창과 시트의 열림 상태와 닫는 길, 알림 도구                               |
+| react-native | `layer-domain-hooks`              | 도메인의 훅을 만드는 때, 이름, 돌려주는 값, 훅끼리 잇는 법                    |
+| react-native | `layer-domain-hooks-use-context`  | Context 를 만들기 전에 볼 것과 만들 때 지킬 것                                |
+| react-native | `layer-domain-hooks-use-effect`   | `useEffect`, `useFocusEffect` 를 쓰는 때, 정리 함수, 의존성 배열              |
+| react-native | `layer-domain-hooks-use-memo`     | `useMemo`, `useCallback` 을 쓰는 경우와 쓰지 않는 경우                        |
+| react-native | `layer-domain-hooks-use-mutation` | 서버 데이터와 기기 저장을 바꾸는 훅, 진행 중 표시, 실패 알림                  |
+| react-native | `layer-domain-hooks-use-query`    | 조회 훅이 `useQuery` 결과를 그릴 값과 상태로 바꾸는 법                        |
+| react-native | `layer-domain-hooks-use-reducer`  | 여러 사건이 한 상태를 바꿀 때 다음 상태를 만드는 순수 함수                    |
+| react-native | `layer-domain-hooks-use-ref`      | 그리는 데 쓰지 않는 값을 `useRef` 에 두는 법                                  |
+| react-native | `layer-domain-hooks-use-state`    | 상태를 최소로 두는 원칙과 상태를 두는 자리                                    |
+| react-native | `layer-domain-screens`            | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것                 |
+| react-native | `ts-react`                        | 컴포넌트와 훅의 타입, 상태 위치                                               |
 | kotlin       | `kotlin-guide`                    | 읽는 순서, 전제하는 모듈 구조, 5대 원칙 목록, 심각도 정의                     |
 | kotlin       | `kotlin-principle-simplicity`     | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
 | kotlin       | `kotlin-principle-minimal-change` | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
@@ -127,10 +127,19 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 git submodule add https://github.com/soo-ai-agent/agent-skills .claude/agent-skills
 ```
 
+React 웹 프로젝트는 아래처럼 적용합니다.
+
 ```bash
 .claude/agent-skills/apply.sh common typescript react
 ```
 
+React Native 프로젝트는 `react` 와 `react-native` 를 함께 적용합니다.
+
+```bash
+.claude/agent-skills/apply.sh common typescript react react-native
+```
+
+- `react` 그룹에는 웹과 React Native 가 함께 쓰는 스킬만 두고, React Native 전용 스킬은 `react-native` 그룹에 둡니다.
 - `apply.sh` 는 프로젝트 최상위에서 실행합니다.
 - 그룹의 스킬마다 `.claude/skills/<이름>` 링크를 만들고, 링크는 프로젝트에 커밋합니다.
 - 프로젝트에 같은 이름의 실제 폴더가 있으면 그 스킬은 건너뜁니다.

@@ -21,3 +21,11 @@
 - 평가 사례를 스킬과 함께 공유하려고 맨 위에 `evals/<스킬>/` 을 두었습니다. 첫 사례는 샌드박스의 `code-reviewer` 5건입니다.
   스킬 폴더 안이 아니라 밖에 둔 까닭은, 스킬 폴더가 통째로 에이전트에 실려 채점 기준이 보이기 때문입니다.
   검사 스크립트가 없는 스킬을 가리키는 사례 폴더와 빈 사례 폴더를 막습니다.
+
+## 2026-12-23
+
+- React 웹 프로젝트가 React Native 전용 스킬까지 받던 문제를 풀려고 `react-native` 그룹을 새로 만들었습니다.
+  react 그룹의 스킬 24개 중 21개를 옮기고, 웹과 함께 쓰는 `frontend-fundamentals`, `review-react`, `ts-api` 만 남겼습니다.
+- `ts-react` 는 이름과 달리 `StyleProp`, `TouchableOpacity` 같은 React Native 타입을 정하고 있어 함께 옮겼습니다.
+- 스킬 이름은 바꾸지 않았습니다. React Native 프로젝트는 `apply.sh` 에 `react` 와 `react-native` 를 함께 적습니다.
+- 남은 과제: 웹 전용 스킬이 아직 없습니다. 웹용 컴포넌트 타입 스킬도 없어, `ts-api` 가 가리키는 `ts-react` 를 웹에서는 받지 못합니다.
