@@ -100,6 +100,9 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react-web    | `layer-features-hooks-use-query`    | 조회 결과를 `status` 로 바꿔 돌려주는 법                                      |
 | react-web    | `layer-features-hooks-use-reducer`  | 상태를 바꾸는 규칙을 리듀서 하나에 모으는 때                                  |
 | react-web    | `layer-features-hooks-use-ref`      | 그리는 데 쓰지 않는 값을 `useRef` 에 두는 법                                  |
+| react-web    | `layer-features-hooks-use-state`    | 상태를 최소로 두는 원칙과 상태를 두는 자리                                    |
+| react-web    | `layer-shared-layouts`              | 앱 셸, route 오류 화면, 화면 틀                                               |
+| react-web    | `layer-shared-lib`                  | HTTP 창구, 서버 캐시 client, 로그인 확인, 오류 문장, 설정 상수                |
 | kotlin       | `kotlin-guide`                      | 읽는 순서, 전제하는 모듈 구조, 5대 원칙 목록, 심각도 정의                     |
 | kotlin       | `kotlin-principle-simplicity`       | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
 | kotlin       | `kotlin-principle-minimal-change`   | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
