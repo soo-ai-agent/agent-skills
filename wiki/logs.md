@@ -36,7 +36,8 @@
 - 용어집에 `react-web` 을 더하고 `react-dom` 의존성으로 찾게 했습니다.  
   웹도 지원하는 Expo 프로젝트는 `react-dom` 을 함께 가지므로 두 용어가 같이 잡힐 수 있습니다.
 - 남은 과제: 웹용 컴포넌트 타입 스킬은 여전히 없습니다.
-- 웹 전용 스킬 3개(`layer-features-hooks-use-state`, `layer-shared-layouts`, `layer-shared-lib`)를 더 넣어 `react-web` 그룹이 19개가 됐습니다.
+- 웹 전용 스킬 3개를 더 넣어 `react-web` 그룹이 19개가 됐습니다.  
+  더한 것은 `layer-features-hooks-use-state`, `layer-shared-layouts`, `layer-shared-lib` 입니다.
 - 웹 스킬 묶음의 안내문을 `skills/react-web/README.md` 에 두었습니다.  
   프로젝트 이름이 든 상태 줄과 「이 저장소의 값」 표는 빼고, 바뀐 스킬 이름 두 개와 검증 명령의 경로를 고쳤습니다.
 - 남은 과제: 안내문이 가리키는 `bulletproof-react-ko` 스킬은 이 저장소에 없습니다.
