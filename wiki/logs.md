@@ -29,3 +29,10 @@
 - `ts-react` 는 이름과 달리 `StyleProp`, `TouchableOpacity` 같은 React Native 타입을 정하고 있어 함께 옮겼습니다.
 - 스킬 이름은 바꾸지 않았습니다. React Native 프로젝트는 `apply.sh` 에 `react` 와 `react-native` 를 함께 적습니다.
 - 남은 과제: 웹 전용 스킬이 아직 없습니다. 웹용 컴포넌트 타입 스킬도 없어, `ts-api` 가 가리키는 `ts-react` 를 웹에서는 받지 못합니다.
+- 웹 전용 스킬 16개를 `react-web` 그룹으로 넣었습니다.  
+  `react` 그룹은 React Native 프로젝트도 받기 때문에 웹 전용 스킬을 거기에 두지 않았습니다.
+- `layer-app-main`, `layer-app-router` 는 같은 이름의 React Native 스킬이 있어 이름 끝에 `-web` 을 붙였습니다.
+- 본문은 원본 그대로 두었고, `layer-app-html` 만 예시의 프로젝트 이름과 120자를 넘는 줄을 고쳤습니다.
+- 용어집에 `react-web` 을 더하고 `react-dom` 의존성으로 찾게 했습니다.  
+  웹도 지원하는 Expo 프로젝트는 `react-dom` 을 함께 가지므로 두 용어가 같이 잡힐 수 있습니다.
+- 남은 과제: 웹용 컴포넌트 타입 스킬은 여전히 없습니다.

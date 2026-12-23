@@ -84,6 +84,22 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react-native | `layer-domain-hooks-use-state`      | 상태를 최소로 두는 원칙과 상태를 두는 자리                                    |
 | react-native | `layer-domain-screens`              | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것                 |
 | react-native | `ts-react`                          | 컴포넌트와 훅의 타입, 상태 위치                                               |
+| react-web    | `layer-app-html`                    | HTML 진입 파일 `index.html` 에 둘 것과 앱 코드로 보낼 것                      |
+| react-web    | `layer-app-main-web`                | 웹 앱의 진입 파일, 앱 컴포넌트, 전역 Provider 에 둘 것과 두지 않을 것         |
+| react-web    | `layer-app-pages`                   | 라우트 화면이 주소 매개변수를 읽고 feature 를 조립하는 법                     |
+| react-web    | `layer-app-router-web`              | 웹 라우터 파일의 route 배열, 로그인 확인, 오류 경계, 지연 로딩                |
+| react-web    | `layer-features-api`                | 기능 폴더의 요청, 타입, 계산과 import 방향                                    |
+| react-web    | `layer-features-components`         | 기능 폴더의 컴포넌트가 그리기와 자기 화면 상태만 맡는 법, 테스트              |
+| react-web    | `layer-features-components-button`  | 버튼이 하는 일마다 `onClick` 에 넘길 것과 이름 붙이기                         |
+| react-web    | `layer-features-components-dialog`  | 창을 세 파일로 나누는 법, 열림 상태와 입력값을 두는 자리                      |
+| react-web    | `layer-features-hooks`              | 기능 폴더의 hook 을 만드는 때, 이름, 돌려주는 값                              |
+| react-web    | `layer-features-hooks-use-context`  | Context 를 만들 때 지킬 것                                                    |
+| react-web    | `layer-features-hooks-use-effect`   | `useEffect` 를 쓰는 때, 정리 함수, 의존성 배열                                |
+| react-web    | `layer-features-hooks-use-memo`     | `useMemo`, `useCallback` 을 쓰는 경우                                         |
+| react-web    | `layer-features-hooks-use-mutation` | 변경 hook 이 `useMutation` 을 부르는 법                                       |
+| react-web    | `layer-features-hooks-use-query`    | 조회 결과를 `status` 로 바꿔 돌려주는 법                                      |
+| react-web    | `layer-features-hooks-use-reducer`  | 상태를 바꾸는 규칙을 리듀서 하나에 모으는 때                                  |
+| react-web    | `layer-features-hooks-use-ref`      | 그리는 데 쓰지 않는 값을 `useRef` 에 두는 법                                  |
 | kotlin       | `kotlin-guide`                      | 읽는 순서, 전제하는 모듈 구조, 5대 원칙 목록, 심각도 정의                     |
 | kotlin       | `kotlin-principle-simplicity`       | 제 1원칙: 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기             |
 | kotlin       | `kotlin-principle-minimal-change`   | 제 2원칙: 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리              |
@@ -127,10 +143,10 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 git submodule add https://github.com/soo-ai-agent/agent-skills .claude/agent-skills
 ```
 
-React 웹 프로젝트는 아래처럼 적용합니다.
+React 웹 프로젝트는 `react` 와 `react-web` 을 함께 적용합니다.
 
 ```bash
-.claude/agent-skills/apply.sh common typescript react
+.claude/agent-skills/apply.sh common typescript react react-web
 ```
 
 React Native 프로젝트는 `react` 와 `react-native` 를 함께 적용합니다.
@@ -140,6 +156,7 @@ React Native 프로젝트는 `react` 와 `react-native` 를 함께 적용합니�
 ```
 
 - `react` 그룹에는 웹과 React Native 가 함께 쓰는 스킬만 두고, React Native 전용 스킬은 `react-native` 그룹에 둡니다.
+- 웹 전용 스킬은 `react-web` 그룹에 둡니다.
 - `apply.sh` 는 프로젝트 최상위에서 실행합니다.
 - 그룹의 스킬마다 `.claude/skills/<이름>` 링크를 만들고, 링크는 프로젝트에 커밋합니다.
 - 프로젝트에 같은 이름의 실제 폴더가 있으면 그 스킬은 건너뜁니다.

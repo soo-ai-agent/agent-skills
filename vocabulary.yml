@@ -72,6 +72,12 @@ terms:
     is-a: [frontend]
     detect:
       deps: [react]
+  react-web:
+    label: React 웹
+    description: 브라우저에서 도는 React 앱
+    is-a: [react]
+    detect:
+      deps: [react-dom]
   react-native:
     label: React Native
     description: React Native(Expo) 앱
