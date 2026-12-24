@@ -47,7 +47,7 @@ HTTP 라이브러리의 인스턴스 하나가 주소 만들기, 인증 쿠키, 
 
 ```ts
 // src/lib/api-client.ts: 모든 요청이 지나는 단일 창구
-export const apiClient = axios.create({
+export const apiClient: AxiosInstance = axios.create({
   baseURL: "/api",
   withCredentials: true,
 });
@@ -81,7 +81,7 @@ apiClient.interceptors.response.use(
 
 ```ts
 // src/lib/query-client.ts: 서버 캐시 client 는 앱 전체에 하나다. 라우터 loader 도 이 client 를 쓴다
-export const queryClient = new QueryClient();
+export const queryClient: QueryClient = new QueryClient();
 ```
 
 - 원인을 모르는 요청 오류의 로그(`console.error`)는 이 client 가 남긴다.
