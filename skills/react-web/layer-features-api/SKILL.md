@@ -22,7 +22,7 @@ features 계층(`src/features/<기능>/`)의 한 부분이다. 업무 기능 하
 - 맡는 파일: `src/features/<기능>/` 의 `api/`(요청), `utils/`(계산), `types/`(타입).
 - 하는 일: 기능 하나의 서버 요청, 화면을 모르는 계산, 서버 응답 타입을 그 기능 폴더 안에 둔다.
 - 꼭 지킬 것:
-  - 요청은 공용 코드의 HTTP 창구로만 보낸다. 요청 하나에 파일 하나를 둔다.
+  - 요청은 공용 코드의 HTTP 창구로만 보낸다. 자원 하나에 파일 하나를 두고, 그 자원의 요청을 모두 그 파일에 적는다.
   - queryKey 는 요청 파일의 `queryOptions` 에만 적는다.
   - 요청 함수는 오류를 잡지 않는다. 실패는 `isError` 로 화면까지 올라간다.
   - 응답 타입은 서버 코드를 열어 보고 읽기 전용으로 적는다. 받는 쪽에서 빈 값을 채우지 않는다.
@@ -32,7 +32,7 @@ features 계층(`src/features/<기능>/`)의 한 부분이다. 업무 기능 하
 
 ```text
 src/features/<기능>/
-├─ api/          요청 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
+├─ api/          자원 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
 ├─ components/   이 기능의 화면 조각. 목록, 상세, 버튼과 창
 ├─ hooks/        컴포넌트가 그릴 값을 만드는 hook. 상태, 조회, 변경, 계산 호출
 ├─ types/        이 기능의 타입
@@ -66,91 +66,72 @@ import 방향을 깬다. 쓰는 순서도 아래 폴더부터다: `types/` -> `a
 
 ## 맡는 파일
 
-### `src/features/<기능>/api/<동작>-<자원>`
+### `src/features/<기능>/api/<자원>`
 
-요청 하나에 파일 하나. 조회는 `queryOptions` 로 queryKey 와 queryFn 을 묶어 두고, 변경은 요청 함수로 둔다.
+자원 하나에 파일 하나. 그 자원의 조회, 만들기, 고치기, 지우기 요청을 한 파일에 함께 둔다. 조회는 `queryOptions` 로 queryKey 와 queryFn 을 묶어 두고, 변경은 요청 함수로 둔다.
 
 출처: [TanStack Query Query Options][query-options]
 
 ```ts
-// src/features/posts/api/get-posts.ts: 요청 하나에 파일 하나. queryKey 와 queryFn 을 queryOptions 로 묶는다
+// src/features/posts/api/posts.ts: 게시글의 요청을 한 파일에 모은다
 import { queryOptions } from "@tanstack/react-query";
+import type { AxiosResponse } from "axios";
 
 import { REFRESH_INTERVAL_MS } from "@/config/refresh-interval";
+import type { CreatePostForm } from "@/features/posts/types/create-post-form";
 import type { Post } from "@/features/posts/types/post";
+import type { UpdatePostForm } from "@/features/posts/types/update-post-form";
 import { apiClient } from "@/lib/api-client";
 
+// 조회는 queryKey 와 queryFn 을 queryOptions 로 묶는다
 export function postsOptions() {
   return queryOptions({
     queryKey: ["posts"],
     queryFn: async (): Promise<readonly Post[]> => {
-      const response = await apiClient.get<readonly Post[]>("/posts");
+      const response: AxiosResponse<readonly Post[]> = await apiClient.get<readonly Post[]>("/posts");
       return response.data;
     },
     refetchInterval: REFRESH_INTERVAL_MS.posts,
   });
 }
-```
 
-```ts
-// src/features/posts/api/get-post.ts: 상세 조회의 queryKey 는 목록 queryKey 아래에 둔다
-import { queryOptions } from "@tanstack/react-query";
-
-import type { Post } from "@/features/posts/types/post";
-import { apiClient } from "@/lib/api-client";
-
+// 상세 조회의 queryKey 는 목록 queryKey 아래에 둔다
 export function postOptions(postId: string) {
   return queryOptions({
     queryKey: ["posts", postId],
     queryFn: async (): Promise<Post> => {
-      const response = await apiClient.get<Post>(`/posts/${encodeURIComponent(postId)}`);
+      const response: AxiosResponse<Post> = await apiClient.get<Post>(`/posts/${encodeURIComponent(postId)}`);
       return response.data;
     },
   });
 }
-```
 
-출처: [TanStack Query Mutation 뒤 무효화][invalidations]
-
-```ts
-// src/features/posts/api/create-post.ts: 변경 요청은 함수로 두고, 캐시 갱신은 부르는 쪽 useMutation 이 정한다
-import type { CreatePostForm } from "@/features/posts/types/create-post-form";
-import type { Post } from "@/features/posts/types/post";
-import { apiClient } from "@/lib/api-client";
-
+// 변경 요청은 함수로 두고, 캐시 갱신은 부르는 쪽 useMutation 이 정한다
 export async function createPost(form: CreatePostForm): Promise<Post> {
-  const response = await apiClient.post<Post>("/posts", form);
+  const response: AxiosResponse<Post> = await apiClient.post<Post>("/posts", form);
   return response.data;
 }
-```
 
-```ts
-// src/features/posts/api/update-post.ts: 수정 요청. 무엇을 고칠지는 id 로 받는다
-import type { Post } from "@/features/posts/types/post";
-import type { UpdatePostForm } from "@/features/posts/types/update-post-form";
-import { apiClient } from "@/lib/api-client";
-
+// 무엇을 고칠지는 id 로 받는다
 export async function updatePost(postId: string, form: UpdatePostForm): Promise<Post> {
-  const response = await apiClient.put<Post>(`/posts/${encodeURIComponent(postId)}`, form);
+  const response: AxiosResponse<Post> = await apiClient.put<Post>(`/posts/${encodeURIComponent(postId)}`, form);
   return response.data;
 }
-```
 
-```ts
-// src/features/posts/api/delete-post.ts: 삭제 요청. 서버는 본문 없이 성공만 알린다
-import { apiClient } from "@/lib/api-client";
-
+// 서버는 본문 없이 성공만 알린다
 export async function deletePost(postId: string): Promise<void> {
   await apiClient.delete(`/posts/${encodeURIComponent(postId)}`);
 }
 ```
 
+출처: [TanStack Query Mutation 뒤 무효화][invalidations]
+
 목록 queryKey `["posts"]` 로 무효화하면 그 아래의 상세 queryKey `["posts", postId]` 도 함께 다시 받는다.
 삭제한 게시글의 상세를 다시 받으면 404 가 난다. 그래서 삭제한 쪽이 그 상세 캐시를 `removeQueries` 로 버린다.
 
 - 주소는 그 요청을 보내는 파일 안에 직접 적는다. 주소를 모으는 중앙 파일을 두지 않는다.
-- 한 파일에 같은 자원 아래 주소가 둘 이상이면 겹치는 앞부분만 파일 맨 위 상수로 둔다. 한 번만 쓰는 주소는 문자열
-  그대로 둔다.
+- 주소는 요청마다 전체를 문자열 그대로 적는다. 앞부분이 여러 요청에서 반복되어도 상수로 빼지 않는다. 주소로
+  검색했을 때 그 요청이 바로 나오게 하기 위해서다.
 - 주소에 넣는 id 같은 동적 조각은 `encodeURIComponent` 로 감싼다.
 - `queryOptions` 는 hook 이 아니라 요청 파일에 둔다. 라우터 loader 처럼 hook 이 아닌 곳도 그 옵션을 쓰기
   때문이다. hook 파일에 두면 loader 가 hook 파일을 import 하게 된다.
@@ -166,7 +147,7 @@ useQuery({ queryKey: ["posts"], queryFn: fetchPosts });
 // 피할 형태 - 요청 함수가 오류를 삼키고 빈 값을 돌려준다. 화면은 실패를 "게시글 없음" 으로 그린다
 export async function getPosts(): Promise<readonly Post[]> {
   try {
-    const response = await apiClient.get<readonly Post[]>("/posts");
+    const response: AxiosResponse<readonly Post[]> = await apiClient.get<readonly Post[]>("/posts");
     return response.data;
   } catch {
     return [];
@@ -238,6 +219,9 @@ describe("filterPosts", () => {
   두지 않는다. 손으로 적은 타입은 서버가 바뀌어도 타입 검사가 알려 주지 않는다.
 - 생성 타입의 필드가 너무 넓을 때가 있다(값이 정해진 몇 개인데 `string`). 이때는 프론트에서 타입을 다시 적지 않고
   서버 스키마를 좁힌다.
+- 서버로 보내는 요청 타입, 서버에서 받는 응답 타입, 서버가 보내는 값 목록의 enum 은 이름을 서버 스키마의 이름과 글자
+  하나까지 같게 적는다. 다른 이름을 붙이면 서버 쪽 이름으로 검색했을 때 프론트 코드가 나오지 않는다.
+- 프론트에만 있는 타입(화면에 그릴 값, 입력 상태)은 위 이름 규칙의 대상이 아니다.
 - id 처럼 어떤 문자열이든 올 수 있는 값은 enum 으로 만들지 않고 `string` 으로 둔다.
 - 서버가 보내는 값 목록의 enum 은 `types/` 에 한 번만 둔다. 값은 서버 Enum 값과 글자 하나까지 같은 문자열로 적는다.
   빈 문자열 같은 값에도 이름을 붙인다(`None = ""`).
@@ -357,7 +341,9 @@ const posts = Array.isArray(response.data) ? response.data : (response.data.post
 
 1. 아래 「끝내기 전 검사」 명령을 실행한다.
 2. diff 를 아래 「적발 신호」 표와 한 줄씩 대조한다. 걸린 줄은 고치거나, 남겨야 하는 이유를 주석으로 단다.
-3. `npx tsc --noEmit`, `npx eslint src`, `npx vitest run` 을 실행한다.
+3. 새로 적거나 고친 요청 타입, 응답 타입, enum 의 이름을 서버 스키마에서 검색한다.
+   완료 기준: 이름마다 같은 이름이 서버 스키마에 있다.
+4. `npx tsc --noEmit`, `npx eslint src`, `npx vitest run` 을 실행한다.
 
 완료 기준: 검사 명령이 모두 기대한 출력으로 끝났고, 오류와 경고 수가 고치기 전보다 늘지 않았다.
 
@@ -391,8 +377,11 @@ grep -rnoE 'from "@/features/[^/"]+' $F
 | 요청 함수 안에 `try/catch` 가 있거나 실패하면 빈 값을 돌려준다     | 요청 함수는 오류를 잡지 않는다           |
 | 서버 응답이나 그 필드에 `as` 를 붙인다(`as Post`, `as PostStatus`) | 응답 타입과 enum 을 처음부터 맞게 적는다 |
 | 주소에 넣은 동적 조각에 `encodeURIComponent` 가 없다               | 동적 조각은 감싼다                       |
+| 주소 앞부분을 상수로 빼 템플릿에 넣었다(`` `${POSTS_PATH}/...` ``) | 주소는 전체를 문자열 그대로 적는다       |
+| `create-post.ts` 처럼 한 자원의 요청이 파일 여러 개로 나뉘어 있다  | 자원 하나에 파일 하나를 둔다             |
 | `getPostWithComments` 처럼 여러 자원을 합친 요청 함수가 있다       | 요청 함수 하나는 한 종류만 받는다        |
 | 응답에 없는 필드를 빈 값으로 채워 다른 타입처럼 쓴다               | 모양이 다르면 타입을 따로 둔다           |
+| 요청/응답 타입이나 enum 의 이름이 서버 스키마의 이름과 다르다      | 타입 이름은 서버 스키마와 같게 적는다    |
 | `utils/` 함수가 인자에 `sort()`, `push()`, `splice()` 를 부른다    | 인자를 제자리에서 고치지 않는다          |
 
 [query-options]: https://tanstack.com/query/latest/docs/framework/react/guides/query-options

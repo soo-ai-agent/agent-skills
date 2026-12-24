@@ -1,7 +1,7 @@
 ---
 name: layer-app-pages
 description: >-
-  라우트 화면(`src/app/routes`)의 작성 규칙. 주소 하나에 화면 파일 하나를 두고, 주소 매개변수를 읽고, 여러 feature 를 한 화면에
+  라우트 화면(`src/pages`)의 작성 규칙. 주소 하나에 화면 파일 하나를 두고, 주소 매개변수를 읽고, 여러 feature 를 한 화면에
   조립하는 법을 정한다. 화면 추가, 주소 매개변수, 두 기능을 한 화면에 그리기를 쓰거나 고치거나 리뷰할 때 사용한다.
   "화면 추가", "주소 매개변수", "두 기능을 한 화면에" 요청에도 사용한다.
 applies-to: [react-web]
@@ -11,28 +11,28 @@ applies-to: [react-web]
 
 주소 하나를 맡아 주소 매개변수를 읽고, 여러 feature 를 한 화면에 조립한다. 화면 파일은 얇게 둔다.
 
-app 계층의 라우트 화면(`src/app/routes`)이다. import 흐름은 `공용 코드 -> features -> app` 이다.  
+app 계층의 라우트 화면(`src/pages`)이다. import 흐름은 `공용 코드 -> features -> app` 이다.  
 라우트 화면은 features 와 공용 코드를 import 하고, 라우터 파일만 라우트 화면을 import 한다. 라우트 화면끼리는 import 하지 않는다.
 
 ## 한눈에
 
-- 맡는 파일: `src/app/routes/` 의 라우트 화면 파일. 주소 하나에 화면 파일 하나를 둔다.
+- 맡는 파일: `src/pages/<화면>/` 의 라우트 화면 파일. 주소 하나에 화면 파일 하나를 둔다.
 - 하는 일: 주소 매개변수를 읽어 feature 컴포넌트에 id 를 넘기고, 여러 feature 를 한 화면에 조립한다.
 - 꼭 지킬 것:
   - 화면은 데이터를 받아 나눠 주지 않는다. feature 컴포넌트가 자기 데이터를 직접 받는다.
-  - 주소 매개변수는 화면이 읽는다. feature 컴포넌트는 주소를 읽지 않는다.
+  - 경로 매개변수(`useParams`)는 화면이 읽는다. feature 는 `useParams` 를 부르지 않는다.
   - feature 끼리, 라우트 화면끼리 import 하지 않는다. 두 feature 는 화면이 import 해서 잇는다.
   - 따로 실패할 수 있는 영역마다 오류 경계를 둔다.
   - 화면은 `<main>` 을 그리지 않는다. `<main>` 은 앱 셸 한 곳에만 둔다.
 
 ## 맡는 파일
 
-### `src/app/routes/<경로>`
+### `src/pages/<화면>/`
 
 주소 하나에 화면 파일 하나를 둔다. 라우터 파일(`src/app/router.tsx`)의 route 가 이 파일을 지연 로딩으로 불러온다.
 
 ```tsx
-// src/app/routes/app/posts/posts.tsx: 게시글 목록 화면. 화면 틀 안에 feature 컴포넌트를 배치한다
+// src/pages/posts/posts.tsx: 게시글 목록 화면. 화면 틀 안에 feature 컴포넌트를 배치한다
 import { type JSX } from "react";
 
 import { PageContainer } from "@/components/layouts/page-container";
@@ -55,16 +55,16 @@ export function PostsRoute(): JSX.Element {
 화면이 두 feature에 id 만 넘기는 모양을 보이려고 썼다.
 
 ```tsx
-// src/app/routes/app/posts/post.tsx: 게시글 상세 화면. 두 feature 를 화면이 조립한다
+// src/pages/posts/post.tsx: 게시글 상세 화면. 두 feature 를 화면이 조립한다
 import { type JSX } from "react";
-import { useParams } from "react-router";
+import { useParams, type Params } from "react-router";
 
 import { PageContainer } from "@/components/layouts/page-container";
 import { CommentList } from "@/features/comments/components/comment-list";
 import { PostDetail } from "@/features/posts/components/post-detail";
 
 export function PostRoute(): JSX.Element {
-  const params = useParams();
+  const params: Readonly<Params<string>> = useParams();
   if (!params.postId) {
     throw new Error("postId 가 없는 주소로 이 화면이 열렸다");
   }
@@ -89,10 +89,57 @@ export function PostRoute(): JSX.Element {
 }
 ```
 
+### 화면에 조회가 쌓였을 때 옮기는 법
+
+화면에 조회와 계산이 있으면 한 줄씩 "이 값을 누가 그리는가"를 묻고, 그 값을 그리는 feature 로 옮긴다.
+화면에는 주소 읽기와 배치만 남긴다.
+
+| 화면에 있던 코드                                        | 옮기는 곳                                                        |
+|---------------------------------------------------------|------------------------------------------------------------------|
+| 주소가 가리키는 대상이 실제로 있는지 확인하는 조회      | 그 대상의 feature. 있으면 `children` 을 그리는 컴포넌트로 만든다 |
+| 불러오는 중, 없음 화면                                  | 위와 같은 컴포넌트                                               |
+| 다른 feature 가 그릴 값을 만드는 조회와 `useMemo`       | 그 값을 그리는 feature. id 를 받아 직접 조회한다                 |
+| 주소 매개변수 읽기, enum 확인, `Navigate`, feature 배치 | 화면에 남긴다                                                    |
+
+아래 예시의 `PostCheck`, `AuthorPostDetail` 은 화면이 id 만 넘기는 모양을 보이려고 쓴 가상의 컴포넌트다.
+
+```tsx
+// 피할 형태 - 화면이 게시글이 있는지 확인하고, 작성자를 받아 게시글 feature 에 넘긴다
+export function PostRoute(): JSX.Element {
+  const { postId = "", authorId = "" } = useParams();
+  const postsQuery: UseQueryResult<Post[], Error> = useGetPosts();
+  const authorQuery: UseQueryResult<Author, Error> = useGetAuthor(authorId);
+  const authorBadge: AuthorBadge = useMemo(/* authorQuery.data 로 만든다 */);
+
+  if (postsQuery.isLoading || authorQuery.isLoading) return <PostSkeleton />;
+  if (postsQuery.isError || !hasPost(postsQuery.data, postId)) return <LoadFailed />;
+  return <PostDetail postId={postId} authorBadge={authorBadge} />;
+}
+```
+
+```tsx
+// 이렇게 쓴다 - PostCheck 가 게시글이 있는지 확인하고, AuthorPostDetail 이 작성자를 직접 받는다
+export function PostRoute(): JSX.Element {
+  const params: Readonly<Params<string>> = useParams();
+  if (!params.postId || !params.authorId) return <Navigate replace to="/posts" />;
+
+  return (
+    <PageContainer>
+      <PostCheck postId={params.postId}>
+        <AuthorPostDetail postId={params.postId} authorId={params.authorId} />
+      </PostCheck>
+    </PageContainer>
+  );
+}
+```
+
+- 두 feature 가 같은 조회를 쓰면 조회 hook 을 feature 마다 둔다. 조회 키가 같으면 요청은 한 번만 나간다.
+- 옮긴 뒤 화면 옆 통합 테스트가 그대로 통과하는지 본다. 화면 동작은 바뀌지 않아야 한다.
+
 ## 맡는 일
 
-- 주소 매개변수(`useParams`, `useSearchParams`)를 읽어 feature 컴포넌트에 id 같은 구분 값으로 넘긴다. feature
-  컴포넌트는 주소를 읽지 않는다.
+- 경로 매개변수(`useParams`)를 읽어 feature 컴포넌트에 id 같은 구분 값으로 넘긴다. feature 는 `useParams` 를
+  부르지 않는다. 검색 매개변수(`useSearchParams`)는 `layer-features-hooks` 의 주소 상태 hook 이 읽는다.
 - 본문 너비와 여백 틀(`PageContainer`)을 감싼다. feature 컴포넌트는 화면 틀을 그리지 않는다.
 - 화면이 보여 주는 대상이 바뀌면 그 대상을 그리는 컴포넌트에 `key={대상 id}` 를 준다. 그러면 입력값과 펼침
   상태가 처음으로 돌아간다.
@@ -162,14 +209,17 @@ TSX 에는 무엇을 그리는지만 남긴다.
 
 ## 판단 기준
 
-| 상황                                                     | 이렇게 한다                                                                        | 이렇게 하지 않는다                                   |
-|----------------------------------------------------------|------------------------------------------------------------------------------------|------------------------------------------------------|
-| 새 주소가 생겼다                                         | `src/app/routes/` 에 화면 파일 하나, 라우터 파일에 route 하나                      | 기존 화면 파일에 주소별 분기를 넣는다                |
-| 한 화면이 두 feature 를 함께 그린다                      | 화면이 둘을 import 해 배치한다                                                     | 한 feature 가 다른 feature 를 import 한다            |
-| 화면 파일이 길어졌다                                     | 화면 조각을 그 기능의 `components/` 로 옮긴다                                      | 라우트 폴더 안에 조각 파일을 쌓는다                  |
-| 두 화면이 같은 조각을 쓴다                               | 공용 코드(`src/components` 등)로 내린다                                            | 다른 라우트 화면의 조각을 import 한다                |
-| 이 화면에서만 쓰는 작은 조각이 있다                      | 화면 파일 안에 둔다. 커지거나 업무 기능에 속하면 그 기능의 `components/` 로 옮긴다 | 업무 판단이 든 조각을 화면 파일에 남긴다             |
-| 두 feature 가 늘 함께 바뀌어 화면에서 잇는 코드가 커진다 | 두 feature 를 하나로 합친다. 업무를 모르는 공유 부분만 공용 코드로 내린다          | 업무 규칙을 공용 코드로 내려 두 feature 가 함께 쓴다 |
+| 상황                                                     | 이렇게 한다                                                                        | 이렇게 하지 않는다                                        |
+|----------------------------------------------------------|------------------------------------------------------------------------------------|-----------------------------------------------------------|
+| 새 주소가 생겼다                                         | `src/pages/<화면>/` 에 화면 파일 하나, 라우터 파일에 route 하나                    | 기존 화면 파일에 주소별 분기를 넣는다                     |
+| 한 화면이 두 feature 를 함께 그린다                      | 화면이 둘을 import 해 배치한다                                                     | 한 feature 가 다른 feature 를 import 한다                 |
+| 화면 파일이 길어졌다                                     | 화면 조각을 그 기능의 `components/` 로 옮긴다                                      | 라우트 폴더 안에 조각 파일을 쌓는다                       |
+| 두 화면이 같은 조각을 쓴다                               | 공용 코드(`src/components` 등)로 내린다                                            | 다른 라우트 화면의 조각을 import 한다                     |
+| 이 화면에서만 쓰는 작은 조각이 있다                      | 화면 파일 안에 둔다. 커지거나 업무 기능에 속하면 그 기능의 `components/` 로 옮긴다 | 업무 판단이 든 조각을 화면 파일에 남긴다                  |
+| 주소의 id 가 가리키는 대상이 없을 수 있다                | 그 대상의 feature 가 확인하는 컴포넌트를 두고, 있을 때만 `children` 을 그린다      | 화면이 조회해 불러오는 중, 없음 화면을 가른다             |
+| 한 feature 가 다른 feature 의 데이터로 만든 값을 그린다  | 그 값을 그리는 feature 가 id 를 받아 직접 조회한다                                 | 화면이나 한 feature 가 값을 만들어 다른 feature 에 넘긴다 |
+| 두 feature 가 같은 조회를 쓴다                           | 조회 hook 을 feature 마다 둔다. 조회 키는 요청 파일의 것을 함께 쓴다               | 한 feature 가 다른 feature 의 hook 을 import 한다         |
+| 두 feature 가 늘 함께 바뀌어 화면에서 잇는 코드가 커진다 | 두 feature 를 하나로 합친다. 업무를 모르는 공유 부분만 공용 코드로 내린다          | 업무 규칙을 공용 코드로 내려 두 feature 가 함께 쓴다      |
 
 ## 작업 순서
 
@@ -199,10 +249,10 @@ TSX 에는 무엇을 그리는지만 남긴다.
 ## 끝내기 전 검사
 
 ```bash
-# 이번에 만들거나 고친 화면이 요청 함수와 useQuery 를 직접 부르지 않는지
-F=src/app/routes
+# 이번에 만들거나 고친 화면이 요청 함수, useQuery, 조회 hook(use-get-*)을 직접 부르지 않는지
+F=src/pages
 { git diff --name-only --diff-filter=d -- $F; git ls-files --others --exclude-standard -- $F; } \
-  | grep -v '\.test\.' | xargs -r grep -lnE '/api/|useQuery\('
+  | grep -v '\.test\.' | xargs -r grep -lnE '/api/|useQuery\(|/hooks/use-get-'
 # feature 컴포넌트가 화면 틀을 그리지 않는지
 grep -rn 'PageContainer' src/features
 ```
@@ -214,15 +264,16 @@ grep -rn 'PageContainer' src/features
 
 리뷰에서 지적할 때는 이 표의 행을 근거로 단다.
 
-| 신호                                                         | 어긋나는 규칙                                 |
-|--------------------------------------------------------------|-----------------------------------------------|
-| 화면이 `useQuery` 로 받은 데이터를 feature 컴포넌트에 넘긴다 | 컴포넌트는 자기 데이터를 직접 받는다          |
-| feature 컴포넌트가 `useParams` 를 읽는다                     | 주소 매개변수는 화면이 읽는다                 |
-| 라우트 화면이 다른 라우트 화면을 import 한다                 | 여러 화면이 쓰는 코드는 공용 코드로 내린다    |
-| feature 하나가 실패하면 화면 전체가 오류 화면으로 바뀐다     | 따로 실패할 수 있는 영역마다 오류 경계를 둔다 |
-| 화면 파일이 `<main>` 을 그린다                               | `<main>` 은 앱 셸 한 곳에만 둔다              |
-| feature 폴더의 테스트가 다른 feature 를 함께 띄운다          | feature 조립은 화면 옆 통합 테스트가 확인한다 |
-| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다   | 스타일은 CSS 모듈 파일에 둔다                 |
+| 신호                                                               | 어긋나는 규칙                                 |
+|--------------------------------------------------------------------|-----------------------------------------------|
+| 화면이 `useQuery` 로 받은 데이터를 feature 컴포넌트에 넘긴다       | 컴포넌트는 자기 데이터를 직접 받는다          |
+| 화면이 조회 hook(`use-get-*`)을 부르거나 불러오는 중 화면을 가른다 | 컴포넌트는 자기 데이터를 직접 받는다          |
+| feature 컴포넌트가 `useParams` 를 읽는다                           | 주소 매개변수는 화면이 읽는다                 |
+| 라우트 화면이 다른 라우트 화면을 import 한다                       | 여러 화면이 쓰는 코드는 공용 코드로 내린다    |
+| feature 하나가 실패하면 화면 전체가 오류 화면으로 바뀐다           | 따로 실패할 수 있는 영역마다 오류 경계를 둔다 |
+| 화면 파일이 `<main>` 을 그린다                                     | `<main>` 은 앱 셸 한 곳에만 둔다              |
+| feature 폴더의 테스트가 다른 feature 를 함께 띄운다                | feature 조립은 화면 옆 통합 테스트가 확인한다 |
+| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다         | 스타일은 CSS 모듈 파일에 둔다                 |
 
 [use-params]: https://reactrouter.com/api/hooks/useParams
 [react-key]: https://react.dev/learn/preserving-and-resetting-state#option-2-resetting-state-with-a-key

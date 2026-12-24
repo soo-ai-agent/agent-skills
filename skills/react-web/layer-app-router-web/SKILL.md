@@ -53,7 +53,7 @@ export const router = createBrowserRouter([
       {
         path: "login",
         lazy: async () => {
-          const module = await import("./routes/auth/login");
+          const module = await import("@/pages/login/login");
           return { Component: module.LoginRoute };
         },
       },
@@ -78,14 +78,14 @@ export const router = createBrowserRouter([
                   {
                     index: true,
                     lazy: async () => {
-                      const module = await import("./routes/app/posts/posts");
+                      const module = await import("@/pages/posts/posts");
                       return { Component: module.PostsRoute };
                     },
                   },
                   {
                     path: ":postId",
                     lazy: async () => {
-                      const module = await import("./routes/app/posts/post");
+                      const module = await import("@/pages/posts/post");
                       return { Component: module.PostRoute };
                     },
                   },
@@ -189,7 +189,7 @@ export function PostsRoute(): JSX.Element {
 
 ```bash
 # 라우트 화면이 로그인 확인 함수를 다시 부르지 않는지
-grep -rn 'requireAuth' src/app/routes
+grep -rn 'requireAuth' src/pages
 ```
 
 - 아무것도 출력하지 않아야 한다.

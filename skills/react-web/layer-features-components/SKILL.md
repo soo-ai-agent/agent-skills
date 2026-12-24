@@ -38,7 +38,7 @@ feature 는 공용 코드만 import 하고, 다른 feature 와 app 은 import �
 
 ```text
 src/features/<기능>/
-├─ api/          요청 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
+├─ api/          자원 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
 ├─ components/   이 기능의 화면 조각. 목록, 상세, 버튼과 창
 ├─ hooks/        컴포넌트가 그릴 값을 만드는 hook. 상태, 조회, 변경, 계산 호출
 ├─ types/        이 기능의 타입
@@ -86,7 +86,7 @@ src/features/<기능>/
 | `hooks/use-<이름>.ts`     | 조회 상태 나누기, `useMutation`, `useQueryClient`, 이동, 목록 계산 호출, 오류의 문장 키 고르기, 함께 쓰는 상태 | JSX                                |
 | `hooks/use-get-<자원>.ts` | `useQuery`. 조회 결과를 그대로 돌려준다                                                                        | 계산, 상태 나누기                  |
 | `utils/<이름>.ts`         | 거르기, 정렬, 합계, 표시용 변환 같은 계산                                                                      | React                              |
-| `api/<동작>-<자원>.ts`    | 서버 요청 함수, 조회 옵션                                                                                      | 화면 상태                          |
+| `api/<자원>.ts`           | 서버 요청 함수, 조회 옵션                                                                                      | 화면 상태                          |
 
 컴포넌트에 쓰지 않는 코드:
 
@@ -122,6 +122,16 @@ hook 은 「컴포넌트에 쓰지 않는 코드」가 있는 컴포넌트에만
 이 기능의 화면 조각이다.  
 파일 하나는 컴포넌트 하나를 내보낸다.
 
+한 화면 조각에만 쓰는 파일이 여럿이면 그 조각 이름의 하위 폴더에 넣는다.  
+여러 조각이 함께 쓰는 파일은 `components/` 바로 아래에 둔다.
+
+```text
+components/
+├─ post-list/        목록에만 쓰는 파일: post-list.tsx, post-list-item.tsx
+├─ post-detail/      상세에만 쓰는 파일: post-detail.tsx, post-comments.tsx
+└─ author-name.tsx   목록과 상세가 함께 쓴다
+```
+
 출처: [TanStack Query Queries][queries]
 
 ```tsx
@@ -141,7 +151,7 @@ export type PostListView =
   | { readonly status: "success"; readonly posts: readonly Post[] };
 
 export function usePostList(): PostListView {
-  const filter = usePostFilter();
+  const filter: PostFilter = usePostFilter();
   const postsQuery: UseQueryResult<readonly Post[], Error> = useGetPosts();
   if (postsQuery.isPending) {
     return { status: "pending" };
@@ -156,7 +166,7 @@ export function usePostList(): PostListView {
 export function PostList(): JSX.Element {
   const list: PostListView = usePostList();
   if (list.status === "pending") {
-    return <p role="status">{t("common.loading")}</p>;
+    return <QueryLoading />;
   }
   ...
 }
@@ -178,12 +188,17 @@ return <PostList posts={posts} />;
 - 그 컴포넌트만 쓰는 화면 상태(열림, 펼침)는 컴포넌트 안 `useState` 에 둔다.
 - 서버 데이터가 필요한 컴포넌트는 자기 hook 에서 데이터를 받는다.  
   그 hook 이 `hooks/use-get-<자원>.ts` 를 부르고, `use-get-<자원>` 이 `api/` 의 조회 옵션으로 `useQuery` 를 부른다.  
-  여러 hook 이 같은 `use-get-<자원>` 을 불러도 요청은 캐시 하나를 함께 쓴다.
+  여러 hook 이 같은 `use-get-<자원>` 을 불러도 요청은 캐시 하나를 함께 쓴다.  
+  여는 버튼, 창, 창 안 내용으로 나뉜 컴포넌트는 데이터를 쓰는 창 안 내용이 받는다.
 - 불러오는 중과 실패는 그 데이터를 쓰는 컴포넌트가 직접 그린다.  
   무엇을 그릴지는 hook 이 돌려준 `status` 로 고른다.
 - 첫 조회가 실패하면 컴포넌트는 실패 문장과 다시 시도 버튼을 그린다.  
   버튼은 hook 이 준 `retry` 를 부른다.
 - 목록의 한 줄이 몇 줄을 넘으면 이름 붙인 컴포넌트로 뺀다.
+- JSX 의 `map` 안에 `map` 을 다시 쓰지 않는다.  
+  안쪽 목록은 이름 붙인 컴포넌트로 빼서 파일 하나에 하나씩 두고, 바깥 `map` 은 그 컴포넌트 한 줄만 그린다.  
+  `map` 이 겹치면 닫는 괄호만으로 어느 단계인지 읽을 수 없다.  
+  단계마다 보일 것은 hook 이 묶어서 돌려준다. 예시는 아래 「겹친 목록」에 있다.
 - 거르기, 정렬, 합계 같은 목록 계산은 hook 이 `utils/` 의 함수로 계산해 돌려준다.  
   값 하나를 꾸미는 표시용 변환만 컴포넌트가 `utils/` 함수로 부른다.
 - 사용자에게 보이는 문장은 번역 키로 적는다.
@@ -206,6 +221,41 @@ return <PostList posts={posts} />;
 - 입력 칸에는 `<label>` 로 이름을 붙인다.  
   `<section>` 은 제목을 붙일 수 있는 덩어리에만 쓰고, 제목 단계(`h1`~`h6`)를 건너뛰지 않는다.  
   `<main>` 은 feature 가 그리지 않는다.
+
+### 겹친 목록
+
+```tsx
+// 피할 형태 - map 이 겹치고, 그 안에서 보일 댓글을 거른다
+{posts.map((post: Post): JSX.Element => (
+  <article key={post.id}>
+    <h2>{post.title}</h2>
+    {comments
+      .filter((comment: Comment): boolean => comment.postId === post.id)
+      .map((comment: Comment): JSX.Element => (
+        <p key={comment.id}>{comment.body}</p>
+      ))}
+  </article>
+))}
+```
+
+```tsx
+// 이렇게 쓴다 - hook 이 게시글마다 댓글을 묶어 돌려주고, components/post-list.tsx 는 한 줄만 그린다
+{postThreads.map((postThread: PostThread): JSX.Element => (
+  <PostThreadItem key={postThread.post.id} postThread={postThread} />
+))}
+
+// components/post-thread-item.tsx - 안쪽 목록은 이 컴포넌트가 그린다
+export function PostThreadItem({postThread}: { postThread: PostThread }): JSX.Element {
+  return (
+    <article>
+      <h2>{postThread.post.title}</h2>
+      {postThread.comments.map((comment: Comment): JSX.Element => (
+        <p key={comment.id}>{comment.body}</p>
+      ))}
+    </article>
+  );
+}
+```
 
 ## 모르는 것
 
@@ -421,21 +471,22 @@ grep -rnE '\.(filter|sort|toSorted|reduce)\(' $F/*/components | grep -v '\.test\
 
 리뷰에서 지적할 때는 이 표의 행을 근거로 단다.
 
-| 신호                                                            | 어긋나는 규칙                               |
-|-----------------------------------------------------------------|---------------------------------------------|
-| 부모가 `useQuery` 결과(`data ?? []`)를 자식에게 props 로 넘긴다 | 컴포넌트는 자기 데이터를 직접 받는다        |
-| 컴포넌트에 `useQuery`, `useMutation`, `useNavigate` 가 있다     | 조회, 변경, 이동은 hook 에 둔다             |
-| 컴포넌트가 목록을 거르거나 정렬하거나 합친다                    | 목록 계산은 hook 이 하고 그릴 값만 돌려준다 |
-| 컴포넌트나 hook 이 HTTP 창구나 HTTP 라이브러리를 import 한다    | 요청은 `api/` 를 거친다                     |
-| 오류 객체의 `message` 를 화면에 그린다                          | 화면에는 번역 문장만 그린다                 |
-| 테스트가 `fetch` 나 HTTP 라이브러리를 mock 한다                 | 테스트는 HTTP 창구 모듈을 mock 한다         |
-| 다시 받기 실패에 받아 둔 목록을 지우고 실패 화면을 그린다       | 마지막 값 위에 경고를 얹는다                |
-| `key={index}` 이거나 컴포넌트 안에서 컴포넌트를 정의한다        | key 는 id, 컴포넌트는 파일 최상위에 둔다    |
-| `querySelector`, `classList` 로 React 가 그린 요소를 다룬다     | DOM 은 ref 와 상태로 다룬다                 |
-| 잰 기록 없이 `memo`, `useCallback`, `useMemo` 를 더한다         | Profiler 로 잰 뒤에만 감싼다                |
-| `memo` 로 감싼 자식에게 인라인 함수나 객체 리터럴을 넘긴다      | `memo` 자식에게는 바뀌지 않는 참조를 넘긴다 |
-| `{count && <A />}` 처럼 숫자가 `&&` 왼쪽에 있다                 | `0` 이 그려지므로 삼항으로 `null` 을 고른다 |
-| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다      | 스타일은 CSS 모듈 파일에 둔다               |
+| 신호                                                                             | 어긋나는 규칙                                |
+|----------------------------------------------------------------------------------|----------------------------------------------|
+| 부모가 `useQuery` 결과(`data ?? []`)를 자식에게 props 로 넘긴다                  | 컴포넌트는 자기 데이터를 직접 받는다         |
+| 컴포넌트에 `useQuery`, `useMutation`, `useNavigate` 가 있다                      | 조회, 변경, 이동은 hook 에 둔다              |
+| 컴포넌트가 목록을 거르거나 정렬하거나 합친다                                     | 목록 계산은 hook 이 하고 그릴 값만 돌려준다  |
+| 컴포넌트나 hook 이 HTTP 창구나 HTTP 라이브러리를 import 한다                     | 요청은 `api/` 를 거친다                      |
+| 오류 객체의 `message` 를 화면에 그린다                                           | 화면에는 번역 문장만 그린다                  |
+| 테스트가 `fetch` 나 HTTP 라이브러리를 mock 한다                                  | 테스트는 HTTP 창구 모듈을 mock 한다          |
+| 다시 받기 실패에 받아 둔 목록을 지우고 실패 화면을 그린다                        | 마지막 값 위에 경고를 얹는다                 |
+| `key={index}` 이거나 컴포넌트 안에서 컴포넌트를 정의한다                         | key 는 id, 컴포넌트는 파일 최상위에 둔다     |
+| JSX 의 `map` 안에 `map` 이 있다                                                  | 안쪽 목록은 컴포넌트와 파일로 나눈다         |
+| `querySelector`, `classList` 로 React 가 그린 요소를 다룬다                      | DOM 은 ref 와 상태로 다룬다                  |
+| 잰 기록 없이 `memo`, `useCallback`, `useMemo` 를 더한다(Context `value` 는 뺀다) | Profiler 로 잰 뒤에만 감싼다                 |
+| `memo` 로 감싼 자식에게 인라인 함수나 객체 리터럴을 넘긴다                       | `memo` 자식에게는 바뀌지 않는 참조를 넘긴다  |
+| `{count && <A />}` 처럼 숫자가 `&&` 왼쪽에 있다                                  | `0` 이 그려지므로 삼항으로 `<></>` 를 고른다 |
+| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다                       | 스타일은 CSS 모듈 파일에 둔다                |
 
 [queries]: https://tanstack.com/query/latest/docs/framework/react/guides/queries
 [testing-queries]: https://testing-library.com/docs/queries/about

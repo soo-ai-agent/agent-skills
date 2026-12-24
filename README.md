@@ -88,6 +88,7 @@ prompts/             위키 관리자, 스킬 제안자, 게이트, 전이 리�
 | react-web    | `layer-app-main-web`                | 웹 앱의 진입 파일, 앱 컴포넌트, 전역 Provider 에 둘 것과 두지 않을 것         |
 | react-web    | `layer-app-pages`                   | 라우트 화면이 주소 매개변수를 읽고 feature 를 조립하는 법                     |
 | react-web    | `layer-app-router-web`              | 웹 라우터 파일의 route 배열, 로그인 확인, 오류 경계, 지연 로딩                |
+| react-web    | `layer-common`                      | 웹 화면 계층 스킬 모두에 적용되는 줄바꿈, 자료형 명시, 값 옮겨 담기 규칙      |
 | react-web    | `layer-features-api`                | 기능 폴더의 요청, 타입, 계산과 import 방향                                    |
 | react-web    | `layer-features-components`         | 기능 폴더의 컴포넌트가 그리기와 자기 화면 상태만 맡는 법, 테스트              |
 | react-web    | `layer-features-components-button`  | 버튼이 하는 일마다 `onClick` 에 넘길 것과 이름 붙이기                         |

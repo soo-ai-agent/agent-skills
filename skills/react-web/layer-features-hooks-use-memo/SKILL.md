@@ -39,8 +39,7 @@ React 공식 문서가 적은 용도다. 아래 절들과 부딪히면 이것을
   - 출처: [useMemo 를 어디에나 써야 하나][use-memo-everywhere], [useCallback 을 어디에나 써야 하나][use-callback-everywhere]
 - `useMemo`, `useCallback`, `memo` 는 성능 최적화로만 쓴다. 없애면 동작하지 않는 코드라면 원인부터 고친다.
   - 출처: [useMemo 를 어디에나 써야 하나][use-memo-everywhere]
-- Context `value` 를 `useMemo`, `useCallback` 으로 묶는 것도 위 `useMemo` 의 "`memo` 자식에게 넘길 때" 와 같은
-  최적화다. 앱이 커서 Context 를 읽는 곳이 많을 때 쓴다.
+- Context `value` 로 넘기는 객체는 재지 않고 `useMemo` 로 묶는다. 이유는 `layer-features-hooks-use-context` 에 있다.
 
 ## 판단 기준
 

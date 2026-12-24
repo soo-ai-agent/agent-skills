@@ -49,7 +49,7 @@ function handleError(error: Error): void {
   showErrorToast(error, t("toast.postDeleteFailure"));
 }
 
-const remove = useMutation({
+const remove: UseMutationResult<void, Error, Post> = useMutation({
   mutationFn: requestDelete,
   onSuccess: handleSuccess,
   onError: handleError,
@@ -79,7 +79,7 @@ remove.mutate(post, { onSuccess: closeConfirm });
 - `mutateAsync` 와 `try`/`catch` 는 결과에 따라 다음 일이 갈릴 때만 쓴다. `mutateAsync` 는 오류를 던지므로 부른 곳이
   잡는다.
 - 한 자원의 조회와 변경(목록, 만들기, 고치기, 지우기)을 묶은 hook 은 "하는 일이 많다" 는 이유로 나누지 않는다.
-  고칠 이유는 그 자원의 API 하나뿐이다.
+  고칠 이유는 그 자원의 API 하나뿐이다. 조회는 그 hook 이 `use-get-<자원>` 을 불러 받는다.
 
 ```ts
 // 피할 형태 - 지울 글을 상태에 따로 담는다. 같은 값이 상태와 mutate 인자 두 곳에 있다

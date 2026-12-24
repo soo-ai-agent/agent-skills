@@ -41,7 +41,7 @@ applies-to: [react-web]
 // 피할 형태 - create-post-button.tsx 가 창의 틀(Root, Trigger, 열림 상태)까지 갖는다
 <Dialog.Root open={open} onOpenChange={setOpen}>
   <Dialog.Trigger asChild>
-    <button type="button">{t("posts.create")}</button>
+    <Button type="button">{t("posts.create")}</Button>
   </Dialog.Trigger>
   <CreatePostDialogContent onClose={() => setOpen(false)} />
 </Dialog.Root>
@@ -51,7 +51,7 @@ export function CreatePostDialogButton(): JSX.Element {
   ...
   return (
     <CreatePostDialog>
-      <button type="button">{t("posts.create")}</button>
+      <Button type="button">{t("posts.create")}</Button>
     </CreatePostDialog>
   );
 }
@@ -74,7 +74,7 @@ export function CreatePostDialog({ children }: { children: ReactNode }): JSX.Ele
 ```tsx
 // 버튼 말고 단축키도 창을 연다 - 여는 쪽이 열림 상태를 갖고 창에 open, onOpenChange 를 넘긴다
 <CancelPostEditDialog open={open} onOpenChange={setOpen}>
-  <button type="button">{t("common.cancel")}</button>
+  <Button type="button">{t("common.cancel")}</Button>
 </CancelPostEditDialog>
 ```
 
@@ -86,7 +86,8 @@ export function CreatePostDialog({ children }: { children: ReactNode }): JSX.Ele
   창이 닫히면 내용과 그 hook 이 사라지고, 입력값도 함께 사라진다.  
   그래서 열고 닫을 때 값을 비우는 코드가 필요 없다.
 - 저장은 창 안 내용의 hook 이 `useMutation` 으로 보낸다.  
-  hook 은 성공하면 캐시를 다시 받고 성공을 알리며, 실패하면 실패를 알린다.  
+  hook 은 성공하면 캐시를 다시 받고 성공을 알리며, 실패하면 실패 값을 돌려준다.  
+  창의 실패는 토스트가 아니라 창 안 문장으로만 보인다.  
   창은 컴포넌트가 `mutate()` 에 넘긴 `onSuccess` 로 닫는다.  
   요청 함수는 오류를 잡지 않는다.
 - 수정 창은 고칠 대상을 props 로 받아 hook 에 넘긴다.  

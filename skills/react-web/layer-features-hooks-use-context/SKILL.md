@@ -25,7 +25,7 @@ Context 를 만들 때 지킬 것을 정한다.
 
 React 공식 문서가 적은 용도다. 아래 절들과 부딪히면 이것을 따른다.
 
-- 쓴다: 트리 여러 곳이 읽는 값(테마, 로그인 사용자, 현재 경로)
+- 쓴다: 트리 여러 곳이 읽는 값(테마, 현재 경로)
 - 쓰지 않는다: props 를 몇 단계 넘긴다는 이유만으로. 먼저 props 로 넘기거나 JSX 를 `children` 으로 넘긴다
 - 출처: [useContext][ref-use-context], [Context][passing-data-deeply]
 

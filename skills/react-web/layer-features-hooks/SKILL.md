@@ -62,7 +62,7 @@ feature 는 공용 코드만 import 하고, 다른 feature 와 app 은 import �
 
 ```text
 src/features/<기능>/
-├─ api/          요청 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
+├─ api/          자원 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
 ├─ components/   이 기능의 화면 조각. 목록, 상세, 버튼과 창
 ├─ hooks/        컴포넌트가 그릴 값을 만드는 hook. 상태, 조회, 변경, 계산 호출
 ├─ types/        이 기능의 타입
@@ -158,13 +158,27 @@ export function usePostList(): PostListView {
 }
 ```
 
+이른 `return` 아래에서 그 `return` 으로 좁힌 값을 쓰는 안쪽 함수는 화살표 함수로 쓴다.
+`function` 선언은 hook 맨 위에 적은 것으로 취급되어 좁혀진 타입을 잃고, tsc 가 오류를 낸다.
+위 `retry` 처럼 좁힌 값을 쓰지 않는 함수는 `function` 선언으로 쓴다.
+
+```ts
+if (postsQuery.isPending || postsQuery.isLoadingError) {
+  return { status: "pending" };
+}
+// function 선언으로 쓰면 postsQuery.data 가 없을 수 있다는 오류가 난다
+const archiveAll: () => void = (): void => {
+  archiveMutation.mutate(postsQuery.data);
+};
+```
+
 컴포넌트는 hook 을 한 번 부르고, `status` 를 보고 무엇을 그릴지 고른다.
 
 ```tsx
 // components/post-list.tsx 안
 const view: PostListView = usePostList();
 if (view.status === "pending") {
-  return <p role="status">{t("common.loading")}</p>;
+  return <QueryLoading />;
 }
 ```
 
@@ -183,7 +197,7 @@ export type PostFilter = {
 };
 
 export function usePostFilter(): PostFilter {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
   // 주소에 검색어가 없으면 빈 문자열이 검색어다
   const keyword: string = searchParams.get("keyword") ?? "";
 
@@ -252,7 +266,7 @@ it("주소의 검색어를 읽고, 바꾼 검색어를 다시 읽는다", () => 
 
 - hook 을 나눌지는 줄 수나 돌려주는 값의 개수가 아니라 고칠 이유로 정한다.
 - 서로 상관없는 값 여럿을 한 hook 이 다 맡으면 값마다 나눈다.
-- 한 자원의 조회와 변경은 한 hook 에 묶어 둔다.
+- 한 자원의 변경들은 한 hook 에 묶어 둔다. 그 hook 이 목록도 돌려주면 `use-get-<자원>` 을 불러 받는다.
 
 ### hook 을 부르는 법과 이름
 
@@ -314,7 +328,7 @@ React 공식 문서가 각 hook 의 용도와 피할 쓰임으로 적은 것을 
 ## 모르는 것
 
 - 화면. hook 은 JSX 를 돌려주지 않는다. 파일 확장자도 `.ts` 다.
-- 번역 문장. hook 은 번역 키를 돌려주고, 문장은 컴포넌트가 `t` 로 그린다.
+- 컴포넌트가 그리는 문장. hook 은 번역 키를 돌려주고 컴포넌트가 `t` 로 그린다. 토스트 알림만 hook 이 `t` 로 띄운다.
 - 다른 기능. 다른 feature 의 hook 을 import 하지 않는다.
 
 ## 위아래와 잇는 자리
