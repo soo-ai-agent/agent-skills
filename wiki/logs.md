@@ -50,3 +50,16 @@
 - 이름 두 개의 `-web`, 앞머리의 `applies-to`, `layer-app-html` 의 예시 이름과 긴 줄은 처음 넣을 때와 같이 고쳤습니다.
 - 그룹 안내문은 새로 받지 못해, `layer-common` 한 행과 스킬 수만 이 저장소에서 고쳤습니다.
 - 남은 웹 스킬 4개도 다시 받았고, `layer-shared-lib` 의 예시 두 줄에 자료형이 더해진 것만 달랐습니다.
+
+## 2026-12-31
+
+- 웹 스킬의 규칙을 그대로 따르면 얻는 것 없이 파일이 나뉘는 문제를 고쳤습니다.  
+  근거와 까닭은 `raw/2026-12-31-react-dashboard-file-splitting.md` 와 `wiki/patterns/split-without-benefit.md` 에 있습니다.
+- 조회는 쓰는 곳에서 `useQuery(xxxOptions())` 로 바로 부릅니다.  
+  컴포넌트의 hook 은 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기에만 만듭니다.
+- 기능 안에서 함께 쓰는 타입은 `types.ts` 하나에 모읍니다.  
+  창과 창 안 내용은 컴포넌트 둘로 나누되 같은 파일에 둡니다.
+- `agentic-coding` 과 `code-reviewer` 에 새로 만드는 코드의 이유를 묻는 규칙을 더했습니다.
+- 스킬끼리 다르던 콜백 자료형, `null`, import 나누기 규칙을 맞췄습니다.
+- 남은 과제: 비교에 쓴 대표 작업이 2개뿐입니다.  
+  `prompts/gate.md` 가 권하는 10개에 못 미칩니다.

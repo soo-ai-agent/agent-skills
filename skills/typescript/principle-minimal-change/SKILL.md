@@ -60,12 +60,14 @@ description: >-
 // 피할 형태 - 내 화면을 위해 공용 조회에 조건을 더한다. 이 함수를 쓰는 다른 화면도 등록된 장소만 받는다
 export async function loadSavedPlaces(): Promise<SavedPlace[]> {
   const savedPlaces: SavedPlace[] = await readSavedPlaces();
-  return savedPlaces.filter((savedPlace) => savedPlace.place.address !== "");
+  return savedPlaces.filter((savedPlace: SavedPlace): boolean => savedPlace.place.address !== "");
 }
 
 // 이렇게 쓴다 - 공용 조회는 그대로 두고, 필요한 쪽이 거른다
 const savedPlaces: SavedPlace[] = await loadSavedPlaces();
-const registeredPlaces: SavedPlace[] = savedPlaces.filter((savedPlace) => savedPlace.place.address !== "");
+const registeredPlaces: SavedPlace[] = savedPlaces.filter(
+  (savedPlace: SavedPlace): boolean => savedPlace.place.address !== "",
+);
 ```
 
 판단 기준: 고친 함수의 호출부를 전부 검색해, 호출부마다 결과가 그대로인지 확인했는가.

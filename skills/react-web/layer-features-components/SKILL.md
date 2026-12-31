@@ -1,8 +1,8 @@
 ---
 name: layer-features-components
 description: >-
-  기능 폴더의 컴포넌트(`src/features/<기능>/components/`) 작성 규칙. 조회, 변경, 목록 계산은 hook 으로 빼고 컴포넌트는
-  그리기와 자기 화면 상태만 맡는 법, 불러오는 중과 실패를 그리는 법, 기능 테스트를 정한다. 기능 화면 조각과 테스트를
+  기능 폴더의 컴포넌트(`src/features/<기능>/components/`) 작성 규칙. 조회 하나는 컴포넌트가 바로 부르고
+  조회 여럿 합치기, 변경, 목록 계산은 hook 으로 빼는 기준, 안쪽 조각을 두는 자리, 불러오는 중과 실패를 그리는 법, 기능 테스트를 정한다. 기능 화면 조각과 테스트를
   쓰거나 고치거나 리뷰할 때 사용한다. "컴포넌트 추가", "화면이 비어 있다", "테스트 추가" 요청에도 사용한다.
 applies-to: [react-web]
 ---
@@ -11,7 +11,8 @@ applies-to: [react-web]
 
 기능 하나의 화면 조각을 그린다.  
 목록, 상세, 버튼과 창처럼 사용자가 보고 누르는 것을 맡는다.  
-컴포넌트 파일은 그리기만 하고, 조회와 목록 계산으로 얻는 값은 `hooks/` 의 hook 이 만든다.
+조회 하나를 그대로 그리면 컴포넌트가 바로 조회한다.  
+조회 여럿을 합치거나 목록을 계산해서 얻는 값은 `hooks/` 의 hook 이 만든다.
 
 features 계층(`src/features/<기능>/`)의 한 부분이다.  
 업무 기능 하나에 속한 코드를 한 폴더에 모은다.  
@@ -22,13 +23,14 @@ feature 는 공용 코드만 import 하고, 다른 feature 와 app 은 import �
 ## 한눈에
 
 - 맡는 파일: `src/features/<기능>/components/` 의 컴포넌트와 그 테스트
-- 하는 일: hook 이 준 값으로 목록, 상세, 버튼과 창을 그린다.  
+- 하는 일: 조회한 값이나 hook 이 준 값으로 목록, 상세, 버튼과 창을 그린다.  
   불러오는 중과 실패도 컴포넌트가 직접 그린다.
 - 꼭 지킬 것:
-  - 조회, 변경, 이동, 목록 계산은 컴포넌트에 쓰지 않는다.  
-    컴포넌트는 `hooks/` 의 자기 hook 을 한 번 부른다.
-  - 서버 데이터가 필요한 컴포넌트는 자기 hook 으로 직접 받는다.  
-    부모가 받아 props 로 나눠 주지 않는다.
+  - 조회 하나를 그대로 그리면 컴포넌트에서 `useQuery(xxxOptions())` 를 바로 부른다.
+  - 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기는 `hooks/` 의 자기 hook 에 둔다.
+  - 목록, 상세처럼 따로 떼어 쓰는 조각은 자기 데이터를 직접 받는다.  
+    라우트 화면이 받아 props 로 나눠 주지 않는다.
+  - 한 곳에서만 쓰는 안쪽 조각(목록 한 줄, 버튼 하나)은 같은 파일에 두고 내보내지 않는다.
   - 그 컴포넌트만 쓰는 열림, 펼침 상태는 컴포넌트 안 `useState` 에 둔다.  
     이것 때문에 hook 을 만들지 않는다.
   - 화면의 문장은 번역 키로 적는다.  
@@ -40,9 +42,9 @@ feature 는 공용 코드만 import 하고, 다른 feature 와 app 은 import �
 src/features/<기능>/
 ├─ api/          자원 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
 ├─ components/   이 기능의 화면 조각. 목록, 상세, 버튼과 창
-├─ hooks/        컴포넌트가 그릴 값을 만드는 hook. 상태, 조회, 변경, 계산 호출
-├─ types/        이 기능의 타입
-└─ utils/        이 기능의 계산. React 를 모르는 순수 함수
+├─ hooks/        조회 여럿을 합치거나, 목록을 계산하거나, 서버 값을 바꾸는 hook
+├─ utils/        이 기능의 계산. React 를 모르는 순수 함수
+└─ types.ts      이 기능의 여러 파일이 함께 쓰는 타입
 ```
 
 필요한 폴더만 만든다.  
@@ -51,56 +53,65 @@ src/features/<기능>/
 ```text
 라우트 화면 -> components -> hooks -> api/ -> 공용 코드의 HTTP 창구
                    |           |
-                   |           +-> utils/, types/
-                   +-> types/
+                   |           +-> utils/, types.ts
+                   +-> api/ 의 조회 옵션, utils/, types.ts
 ```
 
 - 값은 위에서 아래로 props 로 내려가고, 사건은 콜백으로 위로 올라간다.  
   아래 폴더는 위 폴더를 import 하지 않는다.
 - 서버 데이터는 서버 캐시 하나에만 둔다.  
   화면 상태에 복사하지 않는다.
-- 서버 데이터가 필요한 컴포넌트는 자기 hook 으로 자기 데이터를 직접 받는다.  
-  부모가 한 번에 받아 나눠 주지 않는다.
-- 조회, 변경, 이동, 목록 계산은 컴포넌트에 쓰지 않고 hook 과 `utils/` 로 뺀다.  
-  그 컴포넌트만 쓰는 화면 상태(`useState`)와 값 하나를 표시용으로 바꾸는 `utils/` 호출은 컴포넌트 안에 둔다.
+- 목록, 상세처럼 따로 떼어 쓰는 조각은 자기 데이터를 직접 받는다.  
+  라우트 화면이 한 번에 받아 나눠 주지 않는다.  
+  그 안의 표, 줄, 카드는 조각이 받은 값을 props 로 받아 그린다.
+- 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기는 hook 과 `utils/` 로 뺀다.  
+  그대로 그리는 조회 하나, 그 컴포넌트만 쓰는 화면 상태(`useState`), 값 하나를 표시용으로 바꾸는 `utils/` 호출은
+  컴포넌트 안에 둔다.
 
 폴더를 고르는 순서:
 
 1. 화면에 그리는 JSX 면 컴포넌트.
-2. 조회, 변경, 이동, 목록 계산 호출이거나 두 컴포넌트 이상이 함께 쓰는 상태면 hook.
+2. 조회 여럿을 합치거나, 목록을 계산하거나, 서버 값을 바꾸거나, 주소에 둔 값을 두 컴포넌트가 함께 쓰면 hook.
 3. 서버 요청, 조회 옵션, React 를 모르는 계산, 타입이면 요청, 타입, 계산.
 
 두 폴더에 걸치면 아래 폴더(3 -> 2 -> 1 순서로 아래다)에 둔다.  
 아래에 두면 위 폴더가 그것을 쓸 수 있지만, 반대는 import 방향을 깬다.  
-쓰는 순서도 아래 폴더부터다: `types/` -> `api/` -> `utils/` -> `hooks/` -> `components/`, 화면 배치는 라우트 화면이 한다.
+쓰는 순서도 아래 폴더부터다: `types.ts` -> `api/` -> `utils/` -> `hooks/` -> `components/`, 화면 배치는 라우트 화면이 한다.
 
 ## 역할별로 두는 코드
 
-컴포넌트 파일에는 화면에 그리는 코드와 그 컴포넌트만 쓰는 화면 상태를 둔다.  
-조회, 변경, 이동, 목록 계산은 다른 파일로 뺀다.  
-그리는 모양과 데이터 로직은 바뀌는 때가 달라서, 떼어 두면 한쪽을 고칠 때 다른 쪽을 읽지 않아도 된다.
+컴포넌트 파일에는 화면에 그리는 코드, 그대로 그리는 조회 하나, 그 컴포넌트만 쓰는 화면 상태를 둔다.  
+조회 여럿 합치기, 목록 계산, 서버 값 바꾸기는 다른 파일로 뺀다.  
+그리는 모양과 이런 로직은 바뀌는 때가 달라서, 떼어 두면 한쪽을 고칠 때 다른 쪽을 읽지 않아도 된다.  
+떼어 낼 로직이 없으면 파일을 나누지 않는다.  
+두 파일을 오가며 읽게 될 뿐이다.
 
-| 파일                      | 두는 것                                                                                                        | 두지 않는 것                       |
-|---------------------------|----------------------------------------------------------------------------------------------------------------|------------------------------------|
-| `components/<이름>.tsx`   | props, 그 컴포넌트만 쓰는 `useState`(열림, 펼침), `useTranslation`, hook 호출, 값 하나 표시용 변환 호출, JSX   | 아래 「컴포넌트에 쓰지 않는 코드」 |
-| `hooks/use-<이름>.ts`     | 조회 상태 나누기, `useMutation`, `useQueryClient`, 이동, 목록 계산 호출, 오류의 문장 키 고르기, 함께 쓰는 상태 | JSX                                |
-| `hooks/use-get-<자원>.ts` | `useQuery`. 조회 결과를 그대로 돌려준다                                                                        | 계산, 상태 나누기                  |
-| `utils/<이름>.ts`         | 거르기, 정렬, 합계, 표시용 변환 같은 계산                                                                      | React                              |
-| `api/<자원>.ts`           | 서버 요청 함수, 조회 옵션                                                                                      | 화면 상태                          |
+| 파일                      | 두는 것                                                                                                                                              | 두지 않는 것                         |
+|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------|
+| `components/<이름>.tsx`   | props, 그대로 그리는 조회 하나, 그 컴포넌트만 쓰는 `useState`(열림, 펼침), `useTranslation`, `useNavigate`, hook 호출, 값 하나 표시용 변환 호출, JSX | 아래 「컴포넌트에 쓰지 않는 코드」   |
+| `hooks/use-<컴포넌트>.ts` | 조회 여럿 합치기, `useMutation`, `useQueryClient`, 목록 계산 호출, 오류의 문장 키 고르기                                                             | JSX                                  |
+| `hooks/use-get-<자원>.ts` | 다른 hook 의 값이 들고 두 곳 이상이 함께 쓰는 조회 처리                                                                                              | 조회 옵션을 넘기기만 하는 `useQuery` |
+| `utils/<이름>.ts`         | 거르기, 정렬, 합계, 표시용 변환 같은 계산                                                                                                            | React                                |
+| `api/<자원>.ts`           | 서버 요청 함수, 조회 옵션                                                                                                                            | 화면 상태                            |
 
 컴포넌트에 쓰지 않는 코드:
 
-- 조회와 변경.  
-  `useMutation`, `useQueryClient` 는 hook 에서, `useQuery` 는 `hooks/use-get-<자원>.ts` 에서 부른다.
-- 이동과 주소.  
-  `useNavigate`, `useSearchParams` 는 hook 에서 부른다.
+- 조회 여럿 합치기.  
+  hook 이 결과를 `status` 하나로 바꿔 돌려준다.  
+  컴포넌트가 조회마다 상태를 맞춰 보지 않아도 된다.
+- 서버 값 바꾸기.  
+  `useMutation`, `useQueryClient` 는 hook 에서 부른다.  
+  버튼 하나만 쓰는 변경은 버튼 안에서 `useMutation`, `useQueryClient` 를 불러도 된다.  
+  이때도 목록 다시 받기와 성공/실패 알림을 `useMutation` 의 `onSuccess`, `onError` 에 둔다.
+- 두 컴포넌트가 함께 쓰는 주소의 값.  
+  `useSearchParams` 를 쓰는 hook 하나에 모은다.
 - 목록 계산.  
   거르기, 정렬, 합계, 묶기, 상위 N개 고르기.  
   hook 이 계산해서 그릴 목록만 돌려준다.
 - 오류를 문장 키로 바꾸기.  
   hook 이 문장 키를 돌려준다.
-- `api/` 의 import.  
-  컴포넌트는 `hooks/`, `types/`, `utils/`, 다른 컴포넌트만 import 한다.
+- 요청 함수를 바로 부르기.  
+  `onClick` 이나 effect 에서 `api/` 의 요청 함수를 부르지 않는다.
 
 컴포넌트에서 불러도 되는 계산: 값 하나를 표시용으로 바꾸는 `utils/` 함수(날짜, 숫자, 바이트 꾸미기).  
 이것 하나 때문에 hook 을 만들지 않는다.
@@ -120,15 +131,19 @@ hook 은 「컴포넌트에 쓰지 않는 코드」가 있는 컴포넌트에만
 ### `src/features/<기능>/components/<이름>`
 
 이 기능의 화면 조각이다.  
-파일 하나는 컴포넌트 하나를 내보낸다.
+파일 하나는 컴포넌트 하나를 내보낸다.  
+한 곳에서만 쓰는 안쪽 조각(목록 한 줄, 카드, 버튼 하나, 창 안 내용)은 같은 파일 아래쪽에 두고 내보내지 않는다.  
+함께 읽고 함께 고치는 코드라서다.  
+다른 파일도 쓰거나, 자기 조회가 있거나, 창이면 파일로 뺀다.  
+따로 고치고 따로 테스트하는 코드라서다.
 
 한 화면 조각에만 쓰는 파일이 여럿이면 그 조각 이름의 하위 폴더에 넣는다.  
 여러 조각이 함께 쓰는 파일은 `components/` 바로 아래에 둔다.
 
 ```text
 components/
-├─ post-list/        목록에만 쓰는 파일: post-list.tsx, post-list-item.tsx
-├─ post-detail/      상세에만 쓰는 파일: post-detail.tsx, post-comments.tsx
+├─ post-list/        목록에만 쓰는 파일: post-list.tsx, post-list.module.css, post-list.test.tsx
+├─ post-detail/      상세에만 쓰는 파일: post-detail.tsx, post-detail.module.css
 └─ author-name.tsx   목록과 상세가 함께 쓴다
 ```
 
@@ -148,18 +163,19 @@ export function PostList(): JSX.Element {
 export type PostListView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly retry: () => void }
-  | { readonly status: "success"; readonly posts: readonly Post[] };
+  | { readonly status: "success"; readonly posts: readonly Post[]; readonly isRefetchFailed: boolean };
 
 export function usePostList(): PostListView {
   const filter: PostFilter = usePostFilter();
-  const postsQuery: UseQueryResult<readonly Post[], Error> = useGetPosts();
+  const postsQuery: UseQueryResult<readonly Post[], Error> = useQuery(postsOptions());
   if (postsQuery.isPending) {
     return { status: "pending" };
   }
   if (postsQuery.isLoadingError) {
     return { status: "error", retry: () => postsQuery.refetch() };
   }
-  return { status: "success", posts: filterPosts(postsQuery.data, filter.keyword) };
+  const posts: readonly Post[] = filterPosts(postsQuery.data, filter.keyword);
+  return { status: "success", posts: posts, isRefetchFailed: postsQuery.isRefetchError };
 }
 
 // components/post-list.tsx 는 hook 이 준 status 로 그릴 것만 고른다
@@ -177,26 +193,28 @@ export function PostList(): JSX.Element {
 const posts: PostListView = usePostList();
 return <PostList posts={posts} />;
 
-// 이렇게 쓴다 - 자식이 자기 hook 으로 직접 받는다. 부모는 id 같은 구분 값만 넘긴다
+// 이렇게 쓴다 - 자식이 직접 받는다. 부모는 id 같은 구분 값만 넘긴다
 <PostList />
 <PostDetail postId={postId} />
 ```
 
 ## 맡는 일
 
-- 조회, 변경, 이동, 목록 계산이 있는 컴포넌트는 `hooks/` 의 자기 hook 을 한 번 부르고, 받은 값을 그린다.
+- 조회 하나를 그대로 그리는 컴포넌트는 `useQuery(xxxOptions())` 를 바로 부르고 `isPending`, `isLoadingError` 로 가른다.
+- 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기가 있는 컴포넌트는 `hooks/` 의 자기 hook 을 한 번 부르고 받은 값을 그린다.
 - 그 컴포넌트만 쓰는 화면 상태(열림, 펼침)는 컴포넌트 안 `useState` 에 둔다.
-- 서버 데이터가 필요한 컴포넌트는 자기 hook 에서 데이터를 받는다.  
-  그 hook 이 `hooks/use-get-<자원>.ts` 를 부르고, `use-get-<자원>` 이 `api/` 의 조회 옵션으로 `useQuery` 를 부른다.  
-  여러 hook 이 같은 `use-get-<자원>` 을 불러도 요청은 캐시 하나를 함께 쓴다.  
-  여는 버튼, 창, 창 안 내용으로 나뉜 컴포넌트는 데이터를 쓰는 창 안 내용이 받는다.
+- 따로 떼어 쓰는 조각은 자기 데이터를 직접 받는다.  
+  같은 조회 옵션은 조회 키가 같으므로, 여러 조각이 불러도 요청과 캐시는 하나다.  
+  그 안의 표, 줄, 카드는 조각이 받은 값을 props 로 받아 그리기만 한다.  
+  창에서는 열렸을 때만 그리는 창 안 내용이 데이터를 받는다.
 - 불러오는 중과 실패는 그 데이터를 쓰는 컴포넌트가 직접 그린다.  
-  무엇을 그릴지는 hook 이 돌려준 `status` 로 고른다.
+  무엇을 그릴지는 조회 상태나 hook 이 돌려준 `status` 로 고른다.
 - 첫 조회가 실패하면 컴포넌트는 실패 문장과 다시 시도 버튼을 그린다.  
-  버튼은 hook 이 준 `retry` 를 부른다.
+  버튼은 `refetch` 나 hook 이 준 `retry` 를 부른다.
 - 목록의 한 줄이 몇 줄을 넘으면 이름 붙인 컴포넌트로 뺀다.
 - JSX 의 `map` 안에 `map` 을 다시 쓰지 않는다.  
-  안쪽 목록은 이름 붙인 컴포넌트로 빼서 파일 하나에 하나씩 두고, 바깥 `map` 은 그 컴포넌트 한 줄만 그린다.  
+  안쪽 목록은 이름 붙인 컴포넌트로 빼고, 바깥 `map` 은 그 컴포넌트 한 줄만 그린다.  
+  그 컴포넌트를 한 곳에서만 쓰면 같은 파일에 둔다.  
   `map` 이 겹치면 닫는 괄호만으로 어느 단계인지 읽을 수 없다.  
   단계마다 보일 것은 hook 이 묶어서 돌려준다. 예시는 아래 「겹친 목록」에 있다.
 - 거르기, 정렬, 합계 같은 목록 계산은 hook 이 `utils/` 의 함수로 계산해 돌려준다.  
@@ -206,7 +224,7 @@ return <PostList posts={posts} />;
   실패 화면으로 바꾸지 않는다.  
   경고는 아이콘만 두지 않고 화면 읽기 프로그램이 읽을 글자도 함께 둔다.
 - 타입 좁히기 하나 때문에, 데이터가 있을 때만 그리는 안쪽 컴포넌트를 따로 만들지 않는다.  
-  한 컴포넌트 안에서 hook 이 준 `status` 로 고른다.
+  한 컴포넌트 안에서 조회 상태나 hook 이 준 `status` 로 고른다.
 - 목록의 `key` 는 데이터의 id 로 준다.  
   배열 index 를 쓰면 줄이 끼거나 빠질 때 한 줄이 다른 줄의 상태를 이어받는다.
 - 컴포넌트 안에서 컴포넌트를 정의하지 않는다.  
@@ -244,8 +262,8 @@ return <PostList posts={posts} />;
   <PostThreadItem key={postThread.post.id} postThread={postThread} />
 ))}
 
-// components/post-thread-item.tsx - 안쪽 목록은 이 컴포넌트가 그린다
-export function PostThreadItem({postThread}: { postThread: PostThread }): JSX.Element {
+// 같은 파일 아래쪽 - 안쪽 목록은 내보내지 않는 이 컴포넌트가 그린다
+function PostThreadItem({postThread}: { postThread: PostThread }): JSX.Element {
   return (
     <article>
       <h2>{postThread.post.title}</h2>
@@ -268,9 +286,8 @@ export function PostThreadItem({postThread}: { postThread: PostThread }): JSX.El
 - 다른 기능.  
   다른 feature 의 컴포넌트를 import 하지 않는다.  
   함께 그려야 하면 라우트 화면이 조립한다.
-- HTTP 창구와 `api/`.  
-  컴포넌트는 요청을 직접 보내지 않는다.  
-  hook 이 `api/` 를 거쳐 보낸다.
+- HTTP 창구.  
+  컴포넌트는 `useQuery` 와 `useMutation` 에 `api/` 의 조회 옵션과 요청 함수를 넘기기만 한다.
 - 목록 계산.  
   컴포넌트는 목록을 거르거나 정렬하거나 합치지 않는다.  
   hook 이 계산한 값을 받아 그린다.
@@ -279,9 +296,9 @@ export function PostThreadItem({postThread}: { postThread: PostThread }): JSX.El
 
 - 위: 라우트 화면이 구분 값(예: 게시글 id)만 props 로 넘긴다.  
   받은 데이터를 넘기지 않는다.
-- 아래: 컴포넌트는 필요하면 `hooks/` 의 hook 을 부른다.  
-  `api/` 는 hook 이 부른다.  
-  컴포넌트는 `types/` 의 타입과 `utils/` 의 표시용 변환 함수만 쓴다.
+- 아래: 조회 하나를 그대로 그리면 `api/` 의 조회 옵션을 `useQuery` 에 넘긴다.  
+  합치기, 계산, 변경이 있으면 `hooks/` 의 hook 을 부른다.  
+  `types.ts` 의 타입과 `utils/` 의 표시용 변환 함수도 쓴다.
 
 ## StrictMode
 
@@ -369,31 +386,33 @@ TSX 에는 무엇을 그리는지만 남긴다.
 
 ## 판단 기준
 
-| 상황                                              | 이렇게 한다                                                              | 이렇게 하지 않는다                          |
-|---------------------------------------------------|--------------------------------------------------------------------------|---------------------------------------------|
-| 컴포넌트에 조회, 변경, 이동, 목록 계산이 필요하다 | `hooks/use-<컴포넌트>.ts` 에 두고 컴포넌트는 그 hook 을 한 번 부른다     | 컴포넌트 안에 `useQuery` 를 쓴다            |
-| 날짜 하나를 꾸며 그린다                           | 컴포넌트가 `utils/` 의 표시용 변환 함수를 부른다                         | 그 호출 하나로 hook 파일을 만든다           |
-| 열림 상태를 그 컴포넌트만 쓴다                    | 컴포넌트 안 `useState` 에 둔다                                           | 그 상태 하나를 위한 hook 파일을 만든다      |
-| 컴포넌트가 서버 데이터를 쓴다                     | 그 컴포넌트의 hook 이 `use-get-<자원>` 을 부른다                         | 부모가 받아 props 로 나눠 준다              |
-| 같은 조회를 두 컴포넌트가 쓴다                    | 두 hook 이 같은 `use-get-<자원>` 을 부른다. 요청은 한 번이다             | 공통 부모로 올려 props 로 넘긴다            |
-| 컴포넌트가 그리는 것을 한 문장으로 말할 수 있다   | 길어도 나누지 않는다                                                     | 줄 수만 보고 나눈다                         |
-| 한 컴포넌트가 두 가지를 그린다(목록과 작성 창)    | 둘로 나눈다                                                              | 한 파일에 분기로 둔다                       |
-| 목록 한 줄이 몇 줄을 넘거나 조건이 들어간다       | 이름 붙인 컴포넌트로 뺀다                                                | `map` 콜백 안에 길게 쓴다                   |
-| props 가 늘어 변형마다 설정 prop 이 붙는다        | `children` 으로 안에 들어갈 것을 받는다. 모드마다 props 가 다르면 나눈다 | 설정 prop 을 계속 더한다                    |
-| props 가 세 단계 넘게 그대로 지나간다             | 먼저 `children` 으로 조합한다. Context 는 깊은 곳 여럿이 읽을 때만 둔다  | 조합을 피하려고 Context 부터 만든다         |
-| 렌더가 느려 보인다                                | Profiler 로 잰 뒤 상태를 쓰는 곳 가까이 내리거나 `children` 으로 받는다  | 재지 않고 `memo`, `useCallback` 으로 감싼다 |
-| 받은 대상이 바뀌면 화면 상태를 처음으로 되돌린다  | 부모가 `key={대상 id}` 를 주어 새로 그린다                               | effect 로 상태를 다시 맞춘다                |
+| 상황                                                | 이렇게 한다                                                              | 이렇게 하지 않는다                          |
+|-----------------------------------------------------|--------------------------------------------------------------------------|---------------------------------------------|
+| 조회 하나를 그대로 그린다                           | 컴포넌트에서 `useQuery(xxxOptions())` 를 바로 부른다                     | 이름만 바꿔 돌려주는 hook 파일을 만든다     |
+| 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기가 있다  | `hooks/use-<컴포넌트>.ts` 에 두고 컴포넌트는 그 hook 을 한 번 부른다     | 그리는 코드 사이에 섞어 쓴다                |
+| 날짜 하나를 꾸며 그린다                             | 컴포넌트가 `utils/` 의 표시용 변환 함수를 부른다                         | 그 호출 하나로 hook 파일을 만든다           |
+| 열림 상태를 그 컴포넌트만 쓴다                      | 컴포넌트 안 `useState` 에 둔다                                           | 그 상태 하나를 위한 hook 파일을 만든다      |
+| 따로 떼어 쓰는 조각이 서버 데이터를 쓴다            | 그 조각이 직접 받는다                                                    | 라우트 화면이 받아 props 로 나눠 준다       |
+| 같은 조회를 두 조각이 쓴다                          | 둘 다 같은 조회 옵션으로 `useQuery` 를 부른다. 요청은 한 번이다          | 공통 부모로 올려 props 로 넘긴다            |
+| 안쪽 조각(목록 한 줄, 버튼 하나)을 한 곳에서만 쓴다 | 같은 파일에 두고 내보내지 않는다                                         | 조각마다 파일을 만든다                      |
+| 컴포넌트가 그리는 것을 한 문장으로 말할 수 있다     | 길어도 나누지 않는다                                                     | 줄 수만 보고 나눈다                         |
+| 한 컴포넌트가 두 가지를 그린다(목록과 작성 창)      | 둘로 나눈다                                                              | 한 파일에 분기로 둔다                       |
+| 목록 한 줄이 몇 줄을 넘거나 조건이 들어간다         | 이름 붙인 컴포넌트로 뺀다                                                | `map` 콜백 안에 길게 쓴다                   |
+| props 가 늘어 변형마다 설정 prop 이 붙는다          | `children` 으로 안에 들어갈 것을 받는다. 모드마다 props 가 다르면 나눈다 | 설정 prop 을 계속 더한다                    |
+| props 가 세 단계 넘게 그대로 지나간다               | 먼저 `children` 으로 조합한다. Context 는 깊은 곳 여럿이 읽을 때만 둔다  | 조합을 피하려고 Context 부터 만든다         |
+| 렌더가 느려 보인다                                  | Profiler 로 잰 뒤 상태를 쓰는 곳 가까이 내리거나 `children` 으로 받는다  | 재지 않고 `memo`, `useCallback` 으로 감싼다 |
+| 받은 대상이 바뀌면 화면 상태를 처음으로 되돌린다    | 부모가 `key={대상 id}` 를 주어 새로 그린다                               | effect 로 상태를 다시 맞춘다                |
 
 ## 작업 순서
 
 ### 쓰는 순서
 
-1. 조회, 변경, 이동, 목록 계산이 필요하면 hook 을 먼저 쓴다.  
+1. 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기가 있으면 hook 을 먼저 쓴다.  
    컴포넌트가 그릴 값을 이름 붙인 타입으로 정한다.
-2. 컴포넌트는 그 hook 을 한 번 부르고 받은 값을 그린다.  
+2. 컴포넌트는 `useQuery` 나 그 hook 을 부르고 받은 값을 그린다.  
    불러오는 중, 첫 실패, 다 받음 세 상태를 모두 그린다.
 
-완료 기준: 컴포넌트가 `hooks/`, `types/`, `utils/`, 다른 컴포넌트만 import 하고, 조회, 변경, 이동 hook 을 직접 부르지 않는다.
+완료 기준: 새로 만든 파일마다 무엇이 좋아지는지 한 문장으로 말할 수 있다.
 
 ### 끝내기 전
 
@@ -456,37 +475,40 @@ F=src/features
 grep -rnE '@/lib/api-client|useParams' $F/*/components | grep -v '\.test\.'
 # 오류 객체의 message 를 화면에 그리지 않는지
 grep -rn '\.message' $F/*/components | grep -v '\.test\.'
-# 컴포넌트가 조회, 변경, 이동 hook 을 직접 부르지 않는지
-grep -rnE '\buse(Query|Queries|Mutation|QueryClient|Navigate|SearchParams)\(' \
-  $F/*/components | grep -v '\.test\.'
-# 컴포넌트가 api/ 를 직접 부르지 않는지
-grep -rnE 'from "@/features/[^/]+/api/' $F/*/components | grep -v '\.test\.'
+# 컴포넌트가 변경을 직접 부르는지. 나온 줄마다 버튼 하나만 쓰는 변경인지 본다
+grep -rnE '\buse(Mutation|QueryClient|Queries)\(' $F/*/components | grep -v '\.test\.'
+# 컴포넌트가 요청 함수를 바로 부르는지. 나온 줄마다 요청 함수를 useMutation 에만 넘기는지 본다
+grep -rnE 'from "@/features/[^/]+/api/' $F/*/components | grep -v '\.test\.' | grep -vE '\{ *(\w+Options,? *)+\}'
+# useQuery 를 두 번 이상 부르는 파일. 한 컴포넌트가 함께 부르면 hook 으로 합친다
+grep -rcE '\buseQuery\(' $F/*/components --include='*.tsx' | grep -vE '\.test\.|:[01]$'
 # 컴포넌트가 목록 계산을 하지 않는지. 나온 줄마다 hook 으로 옮길 목록 계산인지 본다
 grep -rnE '\.(filter|sort|toSorted|reduce)\(' $F/*/components | grep -v '\.test\.'
 ```
 
-- 다섯 명령 모두 아무것도 출력하지 않아야 한다.
+- 앞의 두 명령은 아무것도 출력하지 않아야 한다.
+- 뒤의 네 명령은 나온 줄마다 본다.
 
 ## 적발 신호
 
 리뷰에서 지적할 때는 이 표의 행을 근거로 단다.
 
-| 신호                                                                             | 어긋나는 규칙                                |
-|----------------------------------------------------------------------------------|----------------------------------------------|
-| 부모가 `useQuery` 결과(`data ?? []`)를 자식에게 props 로 넘긴다                  | 컴포넌트는 자기 데이터를 직접 받는다         |
-| 컴포넌트에 `useQuery`, `useMutation`, `useNavigate` 가 있다                      | 조회, 변경, 이동은 hook 에 둔다              |
-| 컴포넌트가 목록을 거르거나 정렬하거나 합친다                                     | 목록 계산은 hook 이 하고 그릴 값만 돌려준다  |
-| 컴포넌트나 hook 이 HTTP 창구나 HTTP 라이브러리를 import 한다                     | 요청은 `api/` 를 거친다                      |
-| 오류 객체의 `message` 를 화면에 그린다                                           | 화면에는 번역 문장만 그린다                  |
-| 테스트가 `fetch` 나 HTTP 라이브러리를 mock 한다                                  | 테스트는 HTTP 창구 모듈을 mock 한다          |
-| 다시 받기 실패에 받아 둔 목록을 지우고 실패 화면을 그린다                        | 마지막 값 위에 경고를 얹는다                 |
-| `key={index}` 이거나 컴포넌트 안에서 컴포넌트를 정의한다                         | key 는 id, 컴포넌트는 파일 최상위에 둔다     |
-| JSX 의 `map` 안에 `map` 이 있다                                                  | 안쪽 목록은 컴포넌트와 파일로 나눈다         |
-| `querySelector`, `classList` 로 React 가 그린 요소를 다룬다                      | DOM 은 ref 와 상태로 다룬다                  |
-| 잰 기록 없이 `memo`, `useCallback`, `useMemo` 를 더한다(Context `value` 는 뺀다) | Profiler 로 잰 뒤에만 감싼다                 |
-| `memo` 로 감싼 자식에게 인라인 함수나 객체 리터럴을 넘긴다                       | `memo` 자식에게는 바뀌지 않는 참조를 넘긴다  |
-| `{count && <A />}` 처럼 숫자가 `&&` 왼쪽에 있다                                  | `0` 이 그려지므로 삼항으로 `<></>` 를 고른다 |
-| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다                       | 스타일은 CSS 모듈 파일에 둔다                |
+| 신호                                                                                                               | 어긋나는 규칙                                |
+|--------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
+| 라우트 화면이 `useQuery` 결과를 목록, 상세 조각에 props 로 넘긴다                                                  | 따로 떼어 쓰는 조각은 직접 받는다            |
+| 컴포넌트가 조회 여럿의 상태를 맞춰 보거나, 버튼 하나보다 넓게 쓰는 변경을 부른다                                   | 합치기와 변경은 hook 에 둔다                 |
+| 조회 하나를 그대로 돌려주는 hook 파일이나, 한 곳만 쓰는 안쪽 조각(목록 한 줄, 버튼 하나, 창 안 내용)의 파일이 있다 | 떼어 낼 것이 있을 때만 파일로 뺀다           |
+| 컴포넌트가 목록을 거르거나 정렬하거나 합친다                                                                       | 목록 계산은 hook 이 하고 그릴 값만 돌려준다  |
+| 컴포넌트나 hook 이 HTTP 창구나 HTTP 라이브러리를 import 한다                                                       | 요청은 `api/` 를 거친다                      |
+| 오류 객체의 `message` 를 화면에 그린다                                                                             | 화면에는 번역 문장만 그린다                  |
+| 테스트가 `fetch` 나 HTTP 라이브러리를 mock 한다                                                                    | 테스트는 HTTP 창구 모듈을 mock 한다          |
+| 다시 받기 실패에 받아 둔 목록을 지우고 실패 화면을 그린다                                                          | 마지막 값 위에 경고를 얹는다                 |
+| `key={index}` 이거나 컴포넌트 안에서 컴포넌트를 정의한다                                                           | key 는 id, 컴포넌트는 파일 최상위에 둔다     |
+| JSX 의 `map` 안에 `map` 이 있다                                                                                    | 안쪽 목록은 이름 붙인 컴포넌트로 뺀다        |
+| `querySelector`, `classList` 로 React 가 그린 요소를 다룬다                                                        | DOM 은 ref 와 상태로 다룬다                  |
+| 잰 기록 없이 `memo`, `useCallback`, `useMemo` 를 더한다(Context `value` 는 뺀다)                                   | Profiler 로 잰 뒤에만 감싼다                 |
+| `memo` 로 감싼 자식에게 인라인 함수나 객체 리터럴을 넘긴다                                                         | `memo` 자식에게는 바뀌지 않는 참조를 넘긴다  |
+| `{count && <A />}` 처럼 숫자가 `&&` 왼쪽에 있다                                                                    | `0` 이 그려지므로 삼항으로 `<></>` 를 고른다 |
+| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다                                                         | 스타일은 CSS 모듈 파일에 둔다                |
 
 [queries]: https://tanstack.com/query/latest/docs/framework/react/guides/queries
 [testing-queries]: https://testing-library.com/docs/queries/about

@@ -1,7 +1,7 @@
 ---
 name: layer-features-components-dialog
 description: >-
-  기능 폴더의 컴포넌트에서 창(Dialog)을 쓰는 규칙. 창 하나를 여는 버튼, 창, 창 안 내용 세 파일로 나누는 법, 열림 상태와
+  기능 폴더의 컴포넌트에서 창(Dialog)을 쓰는 규칙. 창 하나를 파일 하나에 두고 창과 창 안 내용을 컴포넌트로 나누는 법, 열림 상태와
   입력값을 두는 자리, 저장과 실패 문장, 수정 창의 초기값, 삭제 확인 창을 정한다. 작성/수정/삭제 창을 쓰거나 고치거나
   리뷰할 때 사용한다. "창 만들기", "다이얼로그", "모달", "창을 여는 버튼", "닫아도 입력값이 남는다" 요청에도 사용한다.
 applies-to: [react-web]
@@ -9,61 +9,67 @@ applies-to: [react-web]
 
 # 창
 
-창 하나를 어떤 파일로 나누고, 열림 상태와 입력값을 어디에 두는지 정한다.
+창 하나를 어떤 컴포넌트로 나누고, 열림 상태와 입력값을 어디에 두는지 정한다.
 
 ## 한눈에
 
-- 맡는 파일: `<동작>-<자원>-dialog-button`, `<동작>-<자원>-dialog`, `<동작>-<자원>-dialog-content`
+- 맡는 파일: `<동작>-<자원>-dialog`
 - 꼭 지킬 것:
-  - 창은 여는 버튼, 창, 창 안 내용 세 파일로 나눈다.
+  - 창과 창 안 내용은 컴포넌트를 나누되 같은 파일에 둔다.
+  - 창 안 내용은 열렸을 때만 그린다.
   - 입력값을 effect 로 비우거나 채우지 않는다.
 
 ## 맡는 일
 
-### 세 파일로 나눈다
+### 컴포넌트는 둘, 파일은 하나
 
-창 하나는 이름의 앞부분이 같은 세 파일로 둔다.
+창 하나는 `<동작>-<자원>-dialog.tsx` 한 파일에 두고 컴포넌트를 둘로 나눈다.
 
-- `<동작>-<자원>-dialog-button`: 여는 버튼이다.  
-  버튼만 그리고 창 컴포넌트로 감싼다.  
-  이름에 `dialog` 가 있어, 누르면 바로 동작하는 버튼과 파일 이름으로 구분된다.
-- `<동작>-<자원>-dialog`: 창이다.  
-  `children` 으로 받은 버튼을 Trigger 에 넣고 창 라이브러리의 Root, Trigger, 창 안 내용을 조립한다.  
-  열림 상태를 `useState` 로 갖는다.
-- `<동작>-<자원>-dialog-content`: 창 안 내용이다.  
-  Content 와 그 안의 입력 칸, 버튼을 그린다.  
+- 창 컴포넌트: 여는 버튼, 창 라이브러리의 Root 와 Trigger 를 그리고, 열림 상태를 `useState` 로 갖는다.  
+  이 컴포넌트만 내보낸다.
+- 창 안 내용 컴포넌트: Content 와 그 안의 입력 칸, 버튼을 그린다.  
   입력값과 저장은 이 컴포넌트의 hook 에 둔다.  
   저장 요청이 입력값을 함께 쓰기 때문이다.
+
+컴포넌트를 나누는 까닭은 창이 닫힐 때 입력값이 함께 사라지게 하기 위해서다.  
+둘은 늘 함께 읽고 함께 고치므로 파일은 나누지 않는다.
+
+파일이나 버튼을 떼는 때:
+
+- 여는 버튼이 쓰는 곳마다 다르면 창이 버튼을 `children` 으로 받고, 버튼은 쓰는 곳에 둔다.
+- 창 안 내용을 다른 화면도 쓰면 그 내용만 파일로 뺀다.
 
 출처: [Radix Dialog][dialog] (Anatomy 와 controlled 사용)
 
 ```tsx
-// 피할 형태 - create-post-button.tsx 가 창의 틀(Root, Trigger, 열림 상태)까지 갖는다
-<Dialog.Root open={open} onOpenChange={setOpen}>
-  <Dialog.Trigger asChild>
-    <Button type="button">{t("posts.create")}</Button>
-  </Dialog.Trigger>
-  <CreatePostDialogContent onClose={() => setOpen(false)} />
-</Dialog.Root>
+// create-post-dialog.tsx - 여는 버튼과 열림 상태를 갖고, 열렸을 때만 창 안 내용을 그린다
+export function CreatePostDialog(): JSX.Element {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState<boolean>(false);
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild>
+        <Button type="button">{t("posts.create")}</Button>
+      </Dialog.Trigger>
+      {open ? <CreatePostDialogContent onClose={() => setOpen(false)} /> : <></>}
+    </Dialog.Root>
+  );
+}
 
-// 이렇게 쓴다 - create-post-dialog-button.tsx 는 버튼만 그리고 창 컴포넌트로 감싼다
-export function CreatePostDialogButton(): JSX.Element {
+// 같은 파일 아래쪽 - 내보내지 않는다
+function CreatePostDialogContent({ onClose }: { onClose: () => void }): JSX.Element {
   ...
+}
+```
+
+```tsx
+// 피할 형태 - 버튼 하나를 넘기기만 하는 파일을 따로 둔다. 창 하나를 읽으려고 파일을 더 연다
+export function CreatePostDialogButton(): JSX.Element {
+  const { t } = useTranslation();
   return (
     <CreatePostDialog>
       <Button type="button">{t("posts.create")}</Button>
     </CreatePostDialog>
-  );
-}
-
-// create-post-dialog.tsx 는 받은 버튼을 Trigger 에 넣고, 열렸을 때만 창 안 내용을 그린다
-export function CreatePostDialog({ children }: { children: ReactNode }): JSX.Element {
-  const [open, setOpen] = useState<boolean>(false);
-  return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
-      {open ? <CreatePostDialogContent onClose={() => setOpen(false)} /> : <></>}
-    </Dialog.Root>
   );
 }
 ```
@@ -72,7 +78,7 @@ export function CreatePostDialog({ children }: { children: ReactNode }): JSX.Ele
 창은 그 상태를 `open`, `onOpenChange` 로 받는다.
 
 ```tsx
-// 버튼 말고 단축키도 창을 연다 - 여는 쪽이 열림 상태를 갖고 창에 open, onOpenChange 를 넘긴다
+// 버튼 말고 단축키도 창을 연다 - 여는 쪽이 열림 상태와 버튼을 갖고 창에 넘긴다
 <CancelPostEditDialog open={open} onOpenChange={setOpen}>
   <Button type="button">{t("common.cancel")}</Button>
 </CancelPostEditDialog>
@@ -98,15 +104,15 @@ export function CreatePostDialog({ children }: { children: ReactNode }): JSX.Ele
 
 ```tsx
 // 피할 형태 - 창 안 내용이 저장 요청을 직접 보낸다. 입력 칸 하나를 고칠 때도 저장 흐름을 함께 읽어야 한다
-export function CreatePostDialogContent({ onClose }: { onClose: () => void }): JSX.Element {
+function CreatePostDialogContent({ onClose }: { onClose: () => void }): JSX.Element {
   const [form, setForm] = useState<CreatePostForm>({ title: "", body: "" });
   const create = useMutation({ mutationFn: createPost, onSuccess: onClose });
   ...
 }
 
 // 이렇게 쓴다 - 입력값과 저장은 hook 이 갖고, 창 안 내용은 hook 이 준 값을 그리기만 한다
-export function CreatePostDialogContent({ onClose }: { onClose: () => void }): JSX.Element {
-  const dialog: CreatePostDialogContentView = useCreatePostDialogContent(onClose);
+function CreatePostDialogContent({ onClose }: { onClose: () => void }): JSX.Element {
+  const dialog: CreatePostDialogView = useCreatePostDialog(onClose);
   ...
 }
 ```
@@ -194,25 +200,21 @@ TSX 에는 무엇을 그리는지만 남긴다.
 
 ```bash
 F=src/features
-# 버튼 파일이 창의 Root 를 직접 그리지 않는지
-grep -rln 'Dialog.Root' $F/*/components | grep -- '-button\.tsx$'
-# 창을 여는 버튼 파일 이름이 -dialog-button 으로 끝나는지
-grep -rlE 'from "[^"]+-dialog"' $F/*/components | grep -- '-button\.tsx$' | grep -v -- '-dialog-button\.tsx$'
+# 창에서 effect 를 쓰는지. 나온 파일마다 입력값을 비우거나 채우는 effect 인지 본다
+grep -rl 'useEffect(' $F/*/components $F/*/hooks | grep -- '-dialog' | grep -v '\.test\.'
 ```
-
-- 두 명령 모두 아무것도 출력하지 않아야 한다.
 
 ## 적발 신호
 
 리뷰에서 지적할 때는 이 표의 행을 근거로 단다.
 
-| 신호                                                           | 어긋나는 규칙                               |
-|----------------------------------------------------------------|---------------------------------------------|
-| 버튼 파일이 `Dialog.Root` 나 `Dialog.Trigger` 를 그린다        | Root 와 Trigger 는 창 파일이 그린다         |
-| 창을 여는 버튼 파일 이름이 `-dialog-button` 으로 끝나지 않는다 | 여는 버튼은 창 이름에 `-button` 을 붙인다   |
-| `useEffect` 로 창의 입력값을 비우거나 채운다                   | 입력값은 창 안 `useState` 초기값으로 정한다 |
-| 삭제 확인 버튼이 누르는 즉시 창을 닫는다                       | 실패하면 창 안에 문장을 그린다              |
-| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다     | 스타일은 CSS 모듈 파일에 둔다               |
+| 신호                                                       | 어긋나는 규칙                               |
+|------------------------------------------------------------|---------------------------------------------|
+| 창 안 내용을 닫혔을 때도 그린다                            | 창 안 내용은 열렸을 때만 그린다             |
+| 버튼 하나를 창에 넘기기만 하는 파일이 있다                 | 창과 여는 버튼은 한 파일에 둔다             |
+| `useEffect` 로 창의 입력값을 비우거나 채운다               | 입력값은 창 안 `useState` 초기값으로 정한다 |
+| 삭제 확인 버튼이 누르는 즉시 창을 닫는다                   | 실패하면 창 안에 문장을 그린다              |
+| TSX 에 `style` 속성, 이어 쓴 클래스 문자열, `cn()` 이 있다 | 스타일은 CSS 모듈 파일에 둔다               |
 
 [dialog]: https://www.radix-ui.com/primitives/docs/components/dialog
 [mutations]: https://tanstack.com/query/latest/docs/framework/react/guides/mutations

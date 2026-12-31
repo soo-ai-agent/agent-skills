@@ -36,7 +36,7 @@ description: >-
 ```ts
 function pickEvenly<Item>(items: Item[], count: number): Item[] {
   const step = items.length / count;
-  return Array.from({ length: count }, (_, index) => items[Math.floor(index * step)]);
+  return Array.from({ length: count }, (_: unknown, index: number): Item => items[Math.floor(index * step)]);
 }
 ```
 
@@ -50,7 +50,7 @@ function pickEvenly<Item>(items: Item[], count: number): Item[] {
 
 ```ts
 function sortByName<Item extends { name: string }>(items: Item[]): Item[] {
-  return [...items].sort((a, b) => a.name.localeCompare(b.name));
+  return [...items].sort((a: Item, b: Item): number => a.name.localeCompare(b.name));
 }
 ```
 
