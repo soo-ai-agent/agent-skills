@@ -1,7 +1,7 @@
 ---
 name: layer-features-hooks-use-mutation
 description: >-
-  기능 폴더의 hook 에서 `useMutation` 을 쓰는 규칙. 변경을 `mutate()` 로 부르는 법, 목록 다시 받기와 성공/실패 알림을
+  기능 폴더의 hook 과 버튼에서 `useMutation` 을 쓰는 규칙. 변경을 `mutate()` 로 부르는 법, 목록 다시 받기와 성공/실패 알림을
   hook 의 `onSuccess`/`onError` 에 두는 법, `mutateAsync` 를 쓰는 때를 정한다. 변경 hook 을 쓰거나 고치거나 리뷰할 때
   사용한다. "useMutation", "mutateAsync", "성공 토스트 어디에" 요청에도 사용한다.
 applies-to: [react-web]
@@ -23,6 +23,7 @@ applies-to: [react-web]
 ### 변경 hook
 
 변경은 `mutate(값, { onSuccess })` 로 부른다. 끝난 뒤 하는 일은 두 곳에 나눠 둔다.
+버튼 하나만 쓰는 변경은 hook 파일을 만들지 않고 버튼 안에서 `useMutation` 을 불러도 된다. 나눠 두는 법은 같다.
 
 | 하는 일                                 | 두는 곳                                       | 컴포넌트가 사라지면 |
 |-----------------------------------------|-----------------------------------------------|---------------------|
@@ -79,7 +80,7 @@ remove.mutate(post, { onSuccess: closeConfirm });
 - `mutateAsync` 와 `try`/`catch` 는 결과에 따라 다음 일이 갈릴 때만 쓴다. `mutateAsync` 는 오류를 던지므로 부른 곳이
   잡는다.
 - 한 자원의 조회와 변경(목록, 만들기, 고치기, 지우기)을 묶은 hook 은 "하는 일이 많다" 는 이유로 나누지 않는다.
-  고칠 이유는 그 자원의 API 하나뿐이다. 조회는 그 hook 이 `use-get-<자원>` 을 불러 받는다.
+  고칠 이유는 그 자원의 API 하나뿐이다. 조회는 그 hook 이 `useQuery(xxxOptions())` 로 받는다.
 
 ```ts
 // 피할 형태 - 지울 글을 상태에 따로 담는다. 같은 값이 상태와 mutate 인자 두 곳에 있다

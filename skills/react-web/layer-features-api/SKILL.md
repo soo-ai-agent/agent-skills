@@ -1,7 +1,7 @@
 ---
 name: layer-features-api
 description: >-
-  기능 폴더의 요청, 타입, 계산(`api/`, `types/`, `utils/`) 작성 규칙. 조회 옵션(queryOptions)과 변경 요청 함수,
+  기능 폴더의 요청, 타입, 계산(`api/`, `types.ts`, `utils/`) 작성 규칙. 조회 옵션(queryOptions)과 변경 요청 함수,
   서버 응답 타입, React 를 모르는 계산 함수, feature 끼리 import 하지 않는 법을 정한다. 요청, 응답 타입, 계산 함수를
   쓰거나 고치거나 리뷰할 때 사용한다. "요청 추가", "응답 타입", "queryKey", "다른 feature 를 import 해도 되나"
   요청에도 사용한다.
@@ -19,14 +19,15 @@ features 계층(`src/features/<기능>/`)의 한 부분이다. 업무 기능 하
 
 ## 한눈에
 
-- 맡는 파일: `src/features/<기능>/` 의 `api/`(요청), `utils/`(계산), `types/`(타입).
+- 맡는 파일: `src/features/<기능>/` 의 `api/`(요청), `utils/`(계산), `types.ts`(타입).
 - 하는 일: 기능 하나의 서버 요청, 화면을 모르는 계산, 서버 응답 타입을 그 기능 폴더 안에 둔다.
 - 꼭 지킬 것:
   - 요청은 공용 코드의 HTTP 창구로만 보낸다. 자원 하나에 파일 하나를 두고, 그 자원의 요청을 모두 그 파일에 적는다.
   - queryKey 는 요청 파일의 `queryOptions` 에만 적는다.
   - 요청 함수는 오류를 잡지 않는다. 실패는 `isError` 로 화면까지 올라간다.
   - 응답 타입은 서버 코드를 열어 보고 읽기 전용으로 적는다. 받는 쪽에서 빈 값을 채우지 않는다.
-  - `api/`, `utils/`, `types/` 의 파일은 React, 컴포넌트, hook, app, 다른 feature 를 import 하지 않는다.
+  - 여러 파일이 함께 쓰는 타입은 `types.ts` 하나에 모은다.
+  - `types.ts` 와 `api/`, `utils/` 의 파일은 React, 컴포넌트, hook, app, 다른 feature 를 import 하지 않는다.
 
 ## feature 폴더
 
@@ -34,9 +35,9 @@ features 계층(`src/features/<기능>/`)의 한 부분이다. 업무 기능 하
 src/features/<기능>/
 ├─ api/          자원 하나에 파일 하나. 조회 옵션(queryOptions)과 변경 요청 함수
 ├─ components/   이 기능의 화면 조각. 목록, 상세, 버튼과 창
-├─ hooks/        컴포넌트가 그릴 값을 만드는 hook. 상태, 조회, 변경, 계산 호출
-├─ types/        이 기능의 타입
-└─ utils/        이 기능의 계산. React 를 모르는 순수 함수
+├─ hooks/        조회 여럿을 합치거나, 목록을 계산하거나, 서버 값을 바꾸는 hook
+├─ utils/        이 기능의 계산. React 를 모르는 순수 함수
+└─ types.ts      이 기능의 여러 파일이 함께 쓰는 타입
 ```
 
 필요한 폴더만 만든다. `index.ts` 로 다시 내보내지 않고 파일을 직접 import 한다.
@@ -44,24 +45,25 @@ src/features/<기능>/
 ```text
 라우트 화면 -> components -> hooks -> api/ -> 공용 코드의 HTTP 창구
                    |           |
-                   |           +-> utils/, types/
-                   +-> types/
+                   |           +-> utils/, types.ts
+                   +-> api/ 의 조회 옵션, utils/, types.ts
 ```
 
 - 값은 위에서 아래로 props 로 내려가고, 사건은 콜백으로 위로 올라간다. 아래 폴더는 위 폴더를 import 하지 않는다.
 - 서버 데이터는 서버 캐시 하나에만 둔다. 화면 상태에 복사하지 않는다.
-- 서버 데이터가 필요한 컴포넌트는 자기 hook 으로 자기 데이터를 직접 받는다. 부모가 한 번에 받아 나눠 주지 않는다.
-- 조회, 변경, 이동, 목록 계산은 컴포넌트에 쓰지 않고 hook 과 `utils/` 로 뺀다. 그 컴포넌트만 쓰는 화면 상태(`useState`)와
-  값 하나를 표시용으로 바꾸는 `utils/` 호출은 컴포넌트 안에 둔다.
+- 목록, 상세처럼 따로 떼어 쓰는 조각은 자기 데이터를 직접 받는다. 라우트 화면이 한 번에 받아 나눠 주지 않는다.
+  그 안의 표, 줄, 카드는 조각이 받은 값을 props 로 받아 그린다.
+- 조회 여럿 합치기, 목록 계산, 서버 값 바꾸기는 hook 과 `utils/` 로 뺀다. 그대로 그리는 조회 하나, 그 컴포넌트만 쓰는
+  화면 상태(`useState`), 값 하나를 표시용으로 바꾸는 `utils/` 호출은 컴포넌트 안에 둔다.
 
 폴더를 고르는 순서:
 
 1. 화면에 그리는 JSX 면 컴포넌트.
-2. 조회, 변경, 이동, 목록 계산 호출이거나 두 컴포넌트 이상이 함께 쓰는 상태면 hook.
+2. 조회 여럿을 합치거나, 목록을 계산하거나, 서버 값을 바꾸거나, 주소에 둔 값을 두 컴포넌트가 함께 쓰면 hook.
 3. 서버 요청, 조회 옵션, React 를 모르는 계산, 타입이면 요청, 타입, 계산.
 
 두 폴더에 걸치면 아래 폴더(3 -> 2 -> 1 순서로 아래다)에 둔다. 아래에 두면 위 폴더가 그것을 쓸 수 있지만, 반대는
-import 방향을 깬다. 쓰는 순서도 아래 폴더부터다: `types/` -> `api/` -> `utils/` -> `hooks/` -> `components/`, 화면 배치는
+import 방향을 깬다. 쓰는 순서도 아래 폴더부터다: `types.ts` -> `api/` -> `utils/` -> `hooks/` -> `components/`, 화면 배치는
 라우트 화면이 한다.
 
 ## 맡는 파일
@@ -78,9 +80,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { AxiosResponse } from "axios";
 
 import { REFRESH_INTERVAL_MS } from "@/config/refresh-interval";
-import type { CreatePostForm } from "@/features/posts/types/create-post-form";
-import type { Post } from "@/features/posts/types/post";
-import type { UpdatePostForm } from "@/features/posts/types/update-post-form";
+import type { CreatePostForm, Post, UpdatePostForm } from "@/features/posts/types";
 import { apiClient } from "@/lib/api-client";
 
 // 조회는 queryKey 와 queryFn 을 queryOptions 로 묶는다
@@ -168,16 +168,15 @@ React 를 모르는 순수 함수. 예: 검색어로 거르기, 표시용 날짜
 
 ```ts
 // src/features/posts/utils/filter-posts.ts: React 를 모르는 순수 함수
-import type { Post } from "@/features/posts/types/post";
-import { PostStatus } from "@/features/posts/types/post-status";
+import { PostStatus, type Post } from "@/features/posts/types";
 
 export function filterPosts(posts: readonly Post[], keyword: string): readonly Post[] {
-  const publishedPosts: readonly Post[] = posts.filter((post) => post.status === PostStatus.Published);
+  const publishedPosts: readonly Post[] = posts.filter((post: Post): boolean => post.status === PostStatus.Published);
   if (!keyword) {
     return publishedPosts;
   }
   const lowerKeyword: string = keyword.toLowerCase();
-  return publishedPosts.filter((post) => post.title.toLowerCase().includes(lowerKeyword));
+  return publishedPosts.filter((post: Post): boolean => post.title.toLowerCase().includes(lowerKeyword));
 }
 ```
 
@@ -185,8 +184,7 @@ export function filterPosts(posts: readonly Post[], keyword: string): readonly P
 // src/features/posts/utils/filter-posts.test.ts: 계산 함수는 React 없이 바로 테스트한다
 import { describe, expect, it } from "vitest";
 
-import type { Post } from "@/features/posts/types/post";
-import { PostStatus } from "@/features/posts/types/post-status";
+import { PostStatus, type Post } from "@/features/posts/types";
 
 import { filterPosts } from "./filter-posts";
 
@@ -202,18 +200,22 @@ const posts: readonly Post[] = [
 
 describe("filterPosts", () => {
   it("공개한 게시글 중 제목에 검색어가 든 것만 대소문자 없이 남긴다", () => {
-    expect(filterPosts(posts, "REACT").map((post) => post.id)).toEqual(["1"]);
+    expect(filterPosts(posts, "REACT").map((post: Post): string => post.id)).toEqual(["1"]);
   });
 
   it("검색어가 비면 공개한 게시글을 모두 남긴다", () => {
-    expect(filterPosts(posts, "").map((post) => post.id)).toEqual(["1", "3"]);
+    expect(filterPosts(posts, "").map((post: Post): string => post.id)).toEqual(["1", "3"]);
   });
 });
 ```
 
-### `src/features/<기능>/types/<이름>`
+### `src/features/<기능>/types.ts`
 
-이 기능의 서버 응답 타입과 입력값 타입. 파일 하나에 타입 하나. 두 기능 이상이 쓰는 타입은 공용 타입 폴더에 둔다.
+이 기능의 여러 파일이 함께 쓰는 서버 응답 타입, enum, 입력값 타입을 한 파일에 모은다. 함께 읽고 함께 바뀌는 것이라,
+타입마다 파일을 만들면 여는 파일만 늘어난다.
+
+- 한 파일에서만 쓰는 타입(props, hook 이 돌려주는 값)은 그 파일 안에 둔다.
+- 두 기능 이상이 쓰는 타입은 공용 타입 폴더에 둔다.
 
 - 서버 스키마에서 만든 타입(예: OpenAPI 생성 타입)이 있으면 그것을 먼저 쓴다. 같은 필드를 손으로 다시 적은 타입은
   두지 않는다. 손으로 적은 타입은 서버가 바뀌어도 타입 검사가 알려 주지 않는다.
@@ -223,24 +225,22 @@ describe("filterPosts", () => {
   하나까지 같게 적는다. 다른 이름을 붙이면 서버 쪽 이름으로 검색했을 때 프론트 코드가 나오지 않는다.
 - 프론트에만 있는 타입(화면에 그릴 값, 입력 상태)은 위 이름 규칙의 대상이 아니다.
 - id 처럼 어떤 문자열이든 올 수 있는 값은 enum 으로 만들지 않고 `string` 으로 둔다.
-- 서버가 보내는 값 목록의 enum 은 `types/` 에 한 번만 둔다. 값은 서버 Enum 값과 글자 하나까지 같은 문자열로 적는다.
+- 서버가 보내는 값 목록의 enum 은 `types.ts` 에 한 번만 둔다. 값은 서버 Enum 값과 글자 하나까지 같은 문자열로 적는다.
   빈 문자열 같은 값에도 이름을 붙인다(`None = ""`).
 - 생성 타입에 같은 목록이 있으면 둘이 같은지 타입 검사로 묶는다. 그러면 서버가 값을 바꿀 때 컴파일이 깨진다.
 - 정해진 값 중 하나를 돌려주는 함수는 반환 타입을 enum 으로 적고 enum 값을 돌려준다.
 - 모양이 다른 응답을 빈 값으로 채워 기존 타입처럼 꾸미지 않는다. 받은 필드만 가진 타입을 따로 둔다.
 
 ```ts
-// src/features/posts/types/post-status.ts: 정해진 값 목록은 enum 으로 적는다
+// src/features/posts/types.ts
+
+// 정해진 값 목록은 enum 으로 적는다
 export enum PostStatus {
   Draft = "draft",
   Published = "published",
 }
-```
 
-```ts
-// src/features/posts/types/post.ts: 서버 응답 모양 그대로, 읽기 전용으로 적는다
-import type { PostStatus } from "@/features/posts/types/post-status";
-
+// 서버 응답 모양 그대로, 읽기 전용으로 적는다
 export type Post = {
   readonly id: string;
   readonly title: string;
@@ -248,18 +248,14 @@ export type Post = {
   readonly status: PostStatus;
   readonly createdAt: string;
 };
-```
 
-```ts
-// src/features/posts/types/create-post-form.ts: 작성 창의 입력값
+// 작성 창의 입력값
 export type CreatePostForm = {
   readonly title: string;
   readonly body: string;
 };
-```
 
-```ts
-// src/features/posts/types/update-post-form.ts: 수정 창의 입력값. 서버가 받는 수정 요청 모양이다
+// 수정 창의 입력값. 서버가 받는 수정 요청 모양이다
 export type UpdatePostForm = {
   readonly title: string;
   readonly body: string;
@@ -284,13 +280,13 @@ const posts = Array.isArray(response.data) ? response.data : (response.data.post
 ## 모르는 것
 
 - 컴포넌트와 화면. 요청 함수와 계산 함수는 React 를 import 하지 않는다.
-- 위 폴더. `api/`, `utils/`, `types/` 의 파일은 같은 기능의 `components/`, `hooks/` 와 app 을 import 하지 않는다.
+- 위 폴더. `types.ts` 와 `api/`, `utils/` 의 파일은 같은 기능의 `components/`, `hooks/` 와 app 을 import 하지 않는다.
 - 다른 기능. 다른 feature 의 요청이나 타입을 import 하지 않는다.
 
 ## 위아래와 잇는 자리
 
-- 위: hook 이 조회 옵션을 `useQuery` 에 넘기고, 요청 함수를 `useMutation` 에 넘긴다. hook 은 목록 계산 함수도 부른다.
-- 위: 컴포넌트는 요청을 직접 보내지 않는다. 컴포넌트가 `utils/` 에서 부르는 것은 값 하나를 꾸미는 표시용 변환
+- 위: 컴포넌트나 hook 이 조회 옵션을 `useQuery` 에 넘기고, 요청 함수를 `useMutation` 에 넘긴다. hook 은 목록 계산 함수도 부른다.
+- 위: 컴포넌트는 요청 함수를 바로 부르지 않는다. 컴포넌트가 `utils/` 에서 부르는 것은 값 하나를 꾸미는 표시용 변환
   함수뿐이다.
 - 아래: 요청 함수가 공용 코드의 `src/lib/api-client.ts` 를 부른다.
 
@@ -331,11 +327,11 @@ const posts = Array.isArray(response.data) ? response.data : (response.data.post
 
 ### 쓰는 순서
 
-1. `types/`: 응답 타입과 입력값 타입.
+1. `types.ts`: 응답 타입과 입력값 타입.
 2. `api/`: 조회 옵션과 변경 요청 함수.
 3. `utils/`: 계산 함수와 그 테스트.
 
-완료 기준: `api/`, `utils/`, `types/` 의 파일이 같은 기능의 위 폴더와 app 을 import 하지 않는다.
+완료 기준: `types.ts` 와 `api/`, `utils/` 의 파일이 같은 기능의 위 폴더와 app 을 import 하지 않는다.
 
 ### 끝내기 전
 
@@ -353,10 +349,10 @@ const posts = Array.isArray(response.data) ? response.data : (response.data.post
 F=src/features
 # 요청 함수가 오류를 삼키지 않는지
 grep -rn 'catch' $F/*/api | grep -v '\.test\.'
-# 요청 함수와 계산 함수가 React 를 모르는지
-grep -rlnE 'from "react"|from "react-' $F/*/api $F/*/utils | grep -v '\.test\.'
+# 요청 함수, 계산 함수, 타입이 React 를 모르는지
+grep -rlnE 'from "react"|from "react-' $F/*/api $F/*/utils $F/*/types.ts | grep -v '\.test\.'
 # 요청, 계산, 타입이 컴포넌트, hook, app 을 import 하지 않는지
-grep -rnE 'from "(@/app/|\.\./(components|hooks)/|@/[^"]*/(components|hooks)/)' $F/*/api $F/*/utils $F/*/types
+grep -rnE 'from "(@/app/|\.\.?/(components|hooks)/|@/[^"]*/(components|hooks)/)' $F/*/api $F/*/utils $F/*/types.ts
 # feature 끼리 import 하지 않는지: 나온 줄의 파일 경로와 import 경로의 기능 이름이 다르면 위반이다
 grep -rnoE 'from "@/features/[^/"]+' $F
 ```
@@ -380,6 +376,7 @@ grep -rnoE 'from "@/features/[^/"]+' $F
 | 주소 앞부분을 상수로 빼 템플릿에 넣었다(`` `${POSTS_PATH}/...` ``) | 주소는 전체를 문자열 그대로 적는다       |
 | `create-post.ts` 처럼 한 자원의 요청이 파일 여러 개로 나뉘어 있다  | 자원 하나에 파일 하나를 둔다             |
 | `getPostWithComments` 처럼 여러 자원을 합친 요청 함수가 있다       | 요청 함수 하나는 한 종류만 받는다        |
+| 타입 하나만 담은 파일이 여럿이다                                   | 함께 쓰는 타입은 `types.ts` 에 모은다    |
 | 응답에 없는 필드를 빈 값으로 채워 다른 타입처럼 쓴다               | 모양이 다르면 타입을 따로 둔다           |
 | 요청/응답 타입이나 enum 의 이름이 서버 스키마의 이름과 다르다      | 타입 이름은 서버 스키마와 같게 적는다    |
 | `utils/` 함수가 인자에 `sort()`, `push()`, `splice()` 를 부른다    | 인자를 제자리에서 고치지 않는다          |

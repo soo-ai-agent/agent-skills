@@ -1,6 +1,6 @@
 # layer-features-api 의 근거
 
-- 위키 패턴: 없음. 위키가 생기기 전에 프로젝트의 규칙에서 옮겨 온 초기 스킬입니다.
+- 위키 패턴: `split-without-benefit.md`. 처음에는 위키가 생기기 전에 프로젝트의 규칙에서 옮겨 온 초기 스킬이었습니다.
 - 출처: 웹 React 프로젝트(Vite, React Router, TanStack Query)에서 쓰던 스킬을 옮겼습니다.
 - 맡는 일: 기능 폴더의 요청, 타입, 계산에 둘 것과 import 방향을 정합니다.
 - 맡지 않는 일: React Native 앱은 짝이 되는 `layer-domain-api` 스킬이 맡습니다.

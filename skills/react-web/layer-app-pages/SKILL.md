@@ -36,13 +36,13 @@ app 계층의 라우트 화면(`src/pages`)이다. import 흐름은 `공용 코�
 import { type JSX } from "react";
 
 import { PageContainer } from "@/components/layouts/page-container";
-import { CreatePostDialogButton } from "@/features/posts/components/create-post-dialog-button";
+import { CreatePostDialog } from "@/features/posts/components/create-post-dialog";
 import { PostList } from "@/features/posts/components/post-list";
 
 export function PostsRoute(): JSX.Element {
   return (
     <PageContainer>
-      <CreatePostDialogButton />
+      <CreatePostDialog />
       <PostList />
     </PageContainer>
   );
@@ -133,7 +133,8 @@ export function PostRoute(): JSX.Element {
 }
 ```
 
-- 두 feature 가 같은 조회를 쓰면 조회 hook 을 feature 마다 둔다. 조회 키가 같으면 요청은 한 번만 나간다.
+- 두 feature 가 같은 조회를 쓰면 조회 옵션과 응답 타입을 공용 코드에 하나만 두고, feature 마다 그 옵션으로 `useQuery` 를
+  부른다. 조회 키가 같으면 요청은 한 번만 나간다.
 - 옮긴 뒤 화면 옆 통합 테스트가 그대로 통과하는지 본다. 화면 동작은 바뀌지 않아야 한다.
 
 ## 맡는 일
@@ -209,17 +210,17 @@ TSX 에는 무엇을 그리는지만 남긴다.
 
 ## 판단 기준
 
-| 상황                                                     | 이렇게 한다                                                                        | 이렇게 하지 않는다                                        |
-|----------------------------------------------------------|------------------------------------------------------------------------------------|-----------------------------------------------------------|
-| 새 주소가 생겼다                                         | `src/pages/<화면>/` 에 화면 파일 하나, 라우터 파일에 route 하나                    | 기존 화면 파일에 주소별 분기를 넣는다                     |
-| 한 화면이 두 feature 를 함께 그린다                      | 화면이 둘을 import 해 배치한다                                                     | 한 feature 가 다른 feature 를 import 한다                 |
-| 화면 파일이 길어졌다                                     | 화면 조각을 그 기능의 `components/` 로 옮긴다                                      | 라우트 폴더 안에 조각 파일을 쌓는다                       |
-| 두 화면이 같은 조각을 쓴다                               | 공용 코드(`src/components` 등)로 내린다                                            | 다른 라우트 화면의 조각을 import 한다                     |
-| 이 화면에서만 쓰는 작은 조각이 있다                      | 화면 파일 안에 둔다. 커지거나 업무 기능에 속하면 그 기능의 `components/` 로 옮긴다 | 업무 판단이 든 조각을 화면 파일에 남긴다                  |
-| 주소의 id 가 가리키는 대상이 없을 수 있다                | 그 대상의 feature 가 확인하는 컴포넌트를 두고, 있을 때만 `children` 을 그린다      | 화면이 조회해 불러오는 중, 없음 화면을 가른다             |
-| 한 feature 가 다른 feature 의 데이터로 만든 값을 그린다  | 그 값을 그리는 feature 가 id 를 받아 직접 조회한다                                 | 화면이나 한 feature 가 값을 만들어 다른 feature 에 넘긴다 |
-| 두 feature 가 같은 조회를 쓴다                           | 조회 hook 을 feature 마다 둔다. 조회 키는 요청 파일의 것을 함께 쓴다               | 한 feature 가 다른 feature 의 hook 을 import 한다         |
-| 두 feature 가 늘 함께 바뀌어 화면에서 잇는 코드가 커진다 | 두 feature 를 하나로 합친다. 업무를 모르는 공유 부분만 공용 코드로 내린다          | 업무 규칙을 공용 코드로 내려 두 feature 가 함께 쓴다      |
+| 상황                                                     | 이렇게 한다                                                                                    | 이렇게 하지 않는다                                            |
+|----------------------------------------------------------|------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| 새 주소가 생겼다                                         | `src/pages/<화면>/` 에 화면 파일 하나, 라우터 파일에 route 하나                                | 기존 화면 파일에 주소별 분기를 넣는다                         |
+| 한 화면이 두 feature 를 함께 그린다                      | 화면이 둘을 import 해 배치한다                                                                 | 한 feature 가 다른 feature 를 import 한다                     |
+| 화면 파일이 길어졌다                                     | 화면 조각을 그 기능의 `components/` 로 옮긴다                                                  | 라우트 폴더 안에 조각 파일을 쌓는다                           |
+| 두 화면이 같은 조각을 쓴다                               | 공용 코드(`src/components` 등)로 내린다                                                        | 다른 라우트 화면의 조각을 import 한다                         |
+| 이 화면에서만 쓰는 작은 조각이 있다                      | 화면 파일 안에 둔다. 커지거나 업무 기능에 속하면 그 기능의 `components/` 로 옮긴다             | 업무 판단이 든 조각을 화면 파일에 남긴다                      |
+| 주소의 id 가 가리키는 대상이 없을 수 있다                | 그 대상의 feature 가 확인하는 컴포넌트를 두고, 있을 때만 `children` 을 그린다                  | 화면이 조회해 불러오는 중, 없음 화면을 가른다                 |
+| 한 feature 가 다른 feature 의 데이터로 만든 값을 그린다  | 그 값을 그리는 feature 가 id 를 받아 직접 조회한다                                             | 화면이나 한 feature 가 값을 만들어 다른 feature 에 넘긴다     |
+| 두 feature 가 같은 조회를 쓴다                           | 조회 옵션과 응답 타입을 공용 코드에 하나만 두고, feature 마다 그 옵션으로 `useQuery` 를 부른다 | 한 feature 가 다른 feature 의 hook 이나 `api/` 를 import 한다 |
+| 두 feature 가 늘 함께 바뀌어 화면에서 잇는 코드가 커진다 | 두 feature 를 하나로 합친다. 업무를 모르는 공유 부분만 공용 코드로 내린다                      | 업무 규칙을 공용 코드로 내려 두 feature 가 함께 쓴다          |
 
 ## 작업 순서
 

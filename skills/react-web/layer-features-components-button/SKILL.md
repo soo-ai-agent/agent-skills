@@ -14,7 +14,7 @@ applies-to: [react-web]
 ## 한눈에
 
 - 맡는 파일: 누르면 바로 동작하는 버튼(예: `publish-post-button`).  
-  창을 여는 버튼(`-dialog-button`)은 창의 세 파일에 속한다.
+  창을 여는 버튼은 창 파일에 속한다.
 - 꼭 지킬 것:
   - 화면 상태만 바꾸는 버튼은 그 상태를 가진 쪽의 함수를 쓴다. 자기 상태면 `useState` 의 setter 를 바로 쓴다.
   - 서버 데이터를 바꾸는 버튼만 `useMutation` 을 거친다. 요청 본문은 `utils/` 함수가 만든다.

@@ -33,31 +33,31 @@ hook 은 React 와 라이브러리 hook 마다, 컴포넌트는 종류(버튼, �
 
 ### features 컴포넌트: 화면을 그린다
 
-| 스킬                                                                          | 맡는 파일 | 다루는 것                                                   |
-|-------------------------------------------------------------------------------|-----------|-------------------------------------------------------------|
-| [layer-features-components](layer-features-components/SKILL.md)               | 컴포넌트  | hook 이 준 값 그리기, 불러오는 중과 실패, 목록, 기능 테스트 |
-| [layer-features-components-button](layer-features-components-button/SKILL.md) | 버튼      | `onClick` 에 넘기는 함수, 태그와 이름                       |
-| [layer-features-components-dialog](layer-features-components-dialog/SKILL.md) | 창        | 여는 버튼, 창, 창 안 내용 세 파일                           |
+| 스킬                                                                          | 맡는 파일 | 다루는 것                                                                    |
+|-------------------------------------------------------------------------------|-----------|------------------------------------------------------------------------------|
+| [layer-features-components](layer-features-components/SKILL.md)               | 컴포넌트  | 조회 하나 그리기, hook 으로 빼는 기준, 불러오는 중과 실패, 목록, 기능 테스트 |
+| [layer-features-components-button](layer-features-components-button/SKILL.md) | 버튼      | `onClick` 에 넘기는 함수, 태그와 이름                                        |
+| [layer-features-components-dialog](layer-features-components-dialog/SKILL.md) | 창        | 창과 창 안 내용을 한 파일에 두기                                             |
 
 ### features hook: 컴포넌트가 그릴 값을 만든다
 
-| 스킬                                                                            | 맡는 파일                | 다루는 것                        |
-|---------------------------------------------------------------------------------|--------------------------|----------------------------------|
-| [layer-features-hooks](layer-features-hooks/SKILL.md)                           | hook                     | 만드는 때, 이름, 돌려주는 값     |
-| [layer-features-hooks-use-query](layer-features-hooks-use-query/SKILL.md)       | `useQuery`               | 조회 결과를 상태 하나로 돌려주기 |
-| [layer-features-hooks-use-mutation](layer-features-hooks-use-mutation/SKILL.md) | `useMutation`            | 변경 부르기, 다시 받기와 알림    |
-| [layer-features-hooks-use-state](layer-features-hooks-use-state/SKILL.md)       | `useState`               | 상태를 최소로, 상태를 두는 자리  |
-| [layer-features-hooks-use-ref](layer-features-hooks-use-ref/SKILL.md)           | `useRef`                 | 그리는 데 쓰지 않는 값           |
-| [layer-features-hooks-use-effect](layer-features-hooks-use-effect/SKILL.md)     | `useEffect`              | React 밖과 맞추기, 의존성 배열   |
-| [layer-features-hooks-use-memo](layer-features-hooks-use-memo/SKILL.md)         | `useMemo`, `useCallback` | 성능 최적화로만                  |
-| [layer-features-hooks-use-context](layer-features-hooks-use-context/SKILL.md)   | `useContext`             | Context 를 만들 때               |
-| [layer-features-hooks-use-reducer](layer-features-hooks-use-reducer/SKILL.md)   | `useReducer`             | 상태를 바꾸는 규칙 모으기        |
+| 스킬                                                                            | 맡는 파일                | 다루는 것                       |
+|---------------------------------------------------------------------------------|--------------------------|---------------------------------|
+| [layer-features-hooks](layer-features-hooks/SKILL.md)                           | hook                     | 만드는 때, 이름, 돌려주는 값    |
+| [layer-features-hooks-use-query](layer-features-hooks-use-query/SKILL.md)       | `useQuery`               | 조회를 부르는 자리와 상태 셋    |
+| [layer-features-hooks-use-mutation](layer-features-hooks-use-mutation/SKILL.md) | `useMutation`            | 변경 부르기, 다시 받기와 알림   |
+| [layer-features-hooks-use-state](layer-features-hooks-use-state/SKILL.md)       | `useState`               | 상태를 최소로, 상태를 두는 자리 |
+| [layer-features-hooks-use-ref](layer-features-hooks-use-ref/SKILL.md)           | `useRef`                 | 그리는 데 쓰지 않는 값          |
+| [layer-features-hooks-use-effect](layer-features-hooks-use-effect/SKILL.md)     | `useEffect`              | React 밖과 맞추기, 의존성 배열  |
+| [layer-features-hooks-use-memo](layer-features-hooks-use-memo/SKILL.md)         | `useMemo`, `useCallback` | 성능 최적화로만                 |
+| [layer-features-hooks-use-context](layer-features-hooks-use-context/SKILL.md)   | `useContext`             | Context 를 만들 때              |
+| [layer-features-hooks-use-reducer](layer-features-hooks-use-reducer/SKILL.md)   | `useReducer`             | 상태를 바꾸는 규칙 모으기       |
 
 ### features 요청: 서버와 주고받는다
 
-| 스킬                                              | 맡는 파일                              | 다루는 것        |
-|---------------------------------------------------|----------------------------------------|------------------|
-| [layer-features-api](layer-features-api/SKILL.md) | 기능 폴더의 `api/`, `types/`, `utils/` | 요청, 타입, 계산 |
+| 스킬                                              | 맡는 파일                                | 다루는 것        |
+|---------------------------------------------------|------------------------------------------|------------------|
+| [layer-features-api](layer-features-api/SKILL.md) | 기능 폴더의 `api/`, `types.ts`, `utils/` | 요청, 타입, 계산 |
 
 ### 공용 코드: 앱 전체가 함께 쓴다
 
